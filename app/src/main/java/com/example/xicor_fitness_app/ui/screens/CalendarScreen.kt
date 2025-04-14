@@ -24,6 +24,7 @@ import com.example.clientfitnesstracker.viewmodel.CalendarUIState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import androidx.compose.foundation.clickable
 
 @Composable
 fun CalendarScreen(
@@ -230,33 +231,43 @@ fun SetAppointmentDialog(
                     Text("End Time: ${calendarUIState.endTime}")
                 }
 
-                OutlinedTextField(
-                    value = calendarUIState.exercise,
-                    onValueChange = { calendarViewModel.exerciseChange(it) },
-                    label = { Text("Add Exercise") },
-                    modifier = Modifier.padding(top = 8.dp),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { calendarViewModel.addExercise() })
-                )
+                Text("Select Exercises", style = MaterialTheme.typography.labelLarge)
 
-                LazyColumn {
-                    itemsIndexed(calendarUIState.exerciseList) { index, exercise ->
-                        Card(
+                Spacer(modifier = Modifier.height(4.dp))
+
+                LazyColumn(modifier = Modifier.heightIn(max = 150.dp)) {
+                    items(calendarUIState.availableExercises) { exercise ->
+                        val isSelected = calendarUIState.exerciseList.contains(exercise)
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                        ) {
-                            Row(modifier = Modifier.padding(12.dp)) {
-                                Text(exercise, modifier = Modifier.weight(1f))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(onClick = { calendarViewModel.removeExercise(index) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete")
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    if (isSelected) {
+                                        val index = calendarUIState.exerciseList.indexOf(exercise)
+                                        if (index != -1) calendarViewModel.removeExercise(index)
+                                    } else {
+                                        calendarViewModel.addExercise(exercise)
+                                    }
                                 }
-                            }
+                        ) {
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = {
+                                    if (isSelected) {
+                                        val index = calendarUIState.exerciseList.indexOf(exercise)
+                                        if (index != -1) calendarViewModel.removeExercise(index)
+                                    } else {
+                                        calendarViewModel.addExercise(exercise)
+                                    }
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(exercise, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                 }
+
 
                 Spacer(modifier = Modifier.height(12.dp))
 
