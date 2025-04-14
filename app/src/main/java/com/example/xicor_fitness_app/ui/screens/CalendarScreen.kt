@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.ui.screens
+package com.example.xicor_fitness_app.ui.screens
 
 import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.*
@@ -17,10 +17,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.clientfitnesstracker.data.db.entities.Client
-import com.example.clientfitnesstracker.viewmodel.CalendarViewModel
-import com.example.clientfitnesstracker.viewmodel.ClientViewModel
-import com.example.clientfitnesstracker.viewmodel.CalendarUIState
+import com.example.xicor_fitness_app.data.db.entities.Client
+import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
+import com.example.xicor_fitness_app.viewmodel.ClientViewModel
+import com.example.xicor_fitness_app.viewmodel.CalendarUIState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

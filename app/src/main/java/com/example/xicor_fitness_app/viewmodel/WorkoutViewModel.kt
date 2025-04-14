@@ -1,9 +1,9 @@
-package com.example.clientfitnesstracker.viewmodel
+package com.example.xicor_fitness_app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.clientfitnesstracker.data.db.entities.WorkoutSession
-import com.example.clientfitnesstracker.repository.WorkoutRepository
+import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+import com.example.xicor_fitness_app.repository.WorkoutRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.ui.screens
+package com.example.xicor_fitness_app.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.clientfitnesstracker.viewmodel.ClientViewModel
+import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 
@@ -17,7 +17,7 @@ fun ClientDetailScreen(
     clientViewModel: ClientViewModel,
     clientId: Int,
     onBack: () -> Unit,
-    onEdit: (com.example.clientfitnesstracker.data.db.entities.Client) -> Unit
+    onEdit: (com.example.xicor_fitness_app.data.db.entities.Client) -> Unit
 ) {
     val clientLiveData = clientViewModel.getClientById(clientId)
     val client by clientLiveData.observeAsState()

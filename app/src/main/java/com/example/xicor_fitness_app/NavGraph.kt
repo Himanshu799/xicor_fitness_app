@@ -5,20 +5,26 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.clientfitnesstracker.ui.screens.CalendarScreen
-import com.example.clientfitnesstracker.ui.screens.ClientListScreen
-import com.example.clientfitnesstracker.ui.screens.ScheduleHomeScreen
-import com.example.clientfitnesstracker.ui.screens.SettingsScreen
-import com.example.clientfitnesstracker.viewmodel.ClientViewModel
-import com.example.clientfitnesstracker.viewmodel.WorkoutViewModel
+import com.example.xicor_fitness_app.ui.screens.CalendarScreen
+import com.example.xicor_fitness_app.ui.screens.ClientListScreen
+import com.example.xicor_fitness_app.ui.screens.ScheduleHomeScreen
+import com.example.xicor_fitness_app.ui.screens.SettingsScreen
+import com.example.xicor_fitness_app.viewmodel.ClientViewModel
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import com.example.clientfitnesstracker.ui.screens.ClientDetailScreen
-import com.example.clientfitnesstracker.ui.screens.EditClientScreen
+import com.example.xicor_fitness_app.ui.screens.ClientDetailScreen
+import com.example.xicor_fitness_app.ui.screens.EditClientScreen
+import android.app.Application
+import androidx.compose.ui.platform.LocalContext
 
-import com.example.clientfitnesstracker.ui.screens.CalendarScreen
-import com.example.clientfitnesstracker.viewmodel.CalendarViewModel
+import com.example.xicor_fitness_app.ui.screens.CalendarScreen
+import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
+
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.platform.LocalContext
+import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
+
 
 
 @Composable
@@ -30,7 +36,11 @@ fun NavigationGraph(
 ) {
     NavHost(navController = navController, startDestination = "clients", modifier = modifier) {
         composable("calendar") {
-            val calendarViewModel: CalendarViewModel = viewModel()
+            val context = LocalContext.current.applicationContext as Application
+            val calendarViewModel: CalendarViewModel = viewModel(
+                factory = CalendarViewModelFactory(context)
+            )
+
             CalendarScreen(
                 calendarViewModel = calendarViewModel,
                 clientViewModel = clientViewModel

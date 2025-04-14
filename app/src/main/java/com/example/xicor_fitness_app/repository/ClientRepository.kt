@@ -1,8 +1,8 @@
-package com.example.clientfitnesstracker.repository
+package com.example.xicor_fitness_app.repository
 
 import androidx.lifecycle.LiveData
-import com.example.clientfitnesstracker.data.db.dao.ClientDao
-import com.example.clientfitnesstracker.data.db.entities.Client
+import com.example.xicor_fitness_app.data.db.dao.ClientDao
+import com.example.xicor_fitness_app.data.db.entities.Client
 import kotlinx.coroutines.flow.Flow
 
 class ClientRepository(private val clientDao: ClientDao) {

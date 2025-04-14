@@ -1,8 +1,8 @@
-package com.example.clientfitnesstracker.repository
+package com.example.xicor_fitness_app.repository
 
-import com.example.clientfitnesstracker.data.db.dao.WorkoutDao
-import com.example.clientfitnesstracker.data.db.entities.WorkoutSession
-import com.example.clientfitnesstracker.data.db.entities.Exercise
+import com.example.xicor_fitness_app.data.db.dao.WorkoutDao
+import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+import com.example.xicor_fitness_app.data.db.entities.Exercise
 import kotlinx.coroutines.flow.Flow
 
 class WorkoutRepository(private val workoutDao: WorkoutDao) {

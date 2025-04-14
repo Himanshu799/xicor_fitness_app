@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.network
+package com.example.xicor_fitness_app.network
 
 import retrofit2.http.GET
 import retrofit2.http.Query

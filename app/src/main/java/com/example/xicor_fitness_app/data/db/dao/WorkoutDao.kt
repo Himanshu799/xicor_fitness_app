@@ -1,8 +1,8 @@
-package com.example.clientfitnesstracker.data.db.dao
+package com.example.xicor_fitness_app.data.db.dao
 
 import androidx.room.*
-import com.example.clientfitnesstracker.data.db.entities.WorkoutSession
-import com.example.clientfitnesstracker.data.db.entities.Exercise
+import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+import com.example.xicor_fitness_app.data.db.entities.Exercise
 import kotlinx.coroutines.flow.Flow
 
 @Dao

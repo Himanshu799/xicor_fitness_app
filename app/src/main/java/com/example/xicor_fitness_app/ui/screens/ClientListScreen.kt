@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.ui.screens
+package com.example.xicor_fitness_app.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,9 +11,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.clientfitnesstracker.data.db.entities.Client
-import com.example.clientfitnesstracker.ui.components.ClientCard
-import com.example.clientfitnesstracker.viewmodel.ClientViewModel
+import com.example.xicor_fitness_app.data.db.entities.Client
+import com.example.xicor_fitness_app.ui.components.ClientCard
+import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import androidx.compose.runtime.*
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon

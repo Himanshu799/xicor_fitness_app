@@ -21,14 +21,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.xicor_fitness_app.ui.theme.XicorFitnessAppTheme
 
-import com.example.clientfitnesstracker.viewmodel.ClientViewModel
+import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import android.app.Application
-import com.example.clientfitnesstracker.data.db.AppDatabase
-import com.example.clientfitnesstracker.repository.ClientRepository
-import com.example.clientfitnesstracker.viewmodel.ClientViewModelFactory
-import com.example.clientfitnesstracker.viewmodel.WorkoutViewModel
-import com.example.clientfitnesstracker.viewmodel.WorkoutViewModelFactory
-import com.example.clientfitnesstracker.repository.WorkoutRepository
+import com.example.xicor_fitness_app.data.db.AppDatabase
+import com.example.xicor_fitness_app.repository.ClientRepository
+import com.example.xicor_fitness_app.viewmodel.ClientViewModelFactory
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModelFactory
+import com.example.xicor_fitness_app.repository.WorkoutRepository
 
 
 

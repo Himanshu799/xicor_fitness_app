@@ -1,21 +1,23 @@
-package com.example.clientfitnesstracker.data.db
+package com.example.xicor_fitness_app.data.db
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.example.clientfitnesstracker.data.db.dao.ClientDao
-import com.example.clientfitnesstracker.data.db.dao.WorkoutDao
-import com.example.clientfitnesstracker.data.db.entities.Client
-import com.example.clientfitnesstracker.data.db.entities.WorkoutSession
-import com.example.clientfitnesstracker.data.db.entities.Exercise
+import com.example.xicor_fitness_app.data.db.converters.Converters
+import com.example.xicor_fitness_app.data.db.dao.ClientDao
+import com.example.xicor_fitness_app.data.db.dao.WorkoutDao
+import com.example.xicor_fitness_app.data.db.entities.Client
+import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+import com.example.xicor_fitness_app.data.db.entities.Exercise
 
 @Database(
     entities = [Client::class, WorkoutSession::class, Exercise::class],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
+
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun clientDao(): ClientDao

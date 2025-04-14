@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.data.db.entities
+package com.example.xicor_fitness_app.data.db.entities
 
 
 import androidx.room.Entity

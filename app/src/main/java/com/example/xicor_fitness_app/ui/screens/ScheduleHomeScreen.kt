@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.ui.screens
+package com.example.xicor_fitness_app.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -10,9 +10,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.clientfitnesstracker.data.db.entities.WorkoutSession
-import com.example.clientfitnesstracker.viewmodel.WorkoutViewModel
-import com.example.clientfitnesstracker.viewmodel.ClientViewModel
+import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
+import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 
 @Composable
 fun ScheduleHomeScreen(clientViewModel: ClientViewModel, workoutViewModel: WorkoutViewModel, clientId: Int) {

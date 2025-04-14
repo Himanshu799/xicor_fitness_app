@@ -1,8 +1,8 @@
-package com.example.clientfitnesstracker.viewmodel
+package com.example.xicor_fitness_app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.example.clientfitnesstracker.repository.ClientRepository
+import com.example.xicor_fitness_app.repository.ClientRepository
 
 class ClientViewModelFactory(private val repository: ClientRepository) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

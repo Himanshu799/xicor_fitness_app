@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.ui.screens
+package com.example.xicor_fitness_app.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*

@@ -1,4 +1,4 @@
-package com.example.clientfitnesstracker.ui.screens
+package com.example.xicor_fitness_app.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.livedata.observeAsState
-import com.example.clientfitnesstracker.viewmodel.ClientViewModel
-import com.example.clientfitnesstracker.data.db.entities.Client
+import com.example.xicor_fitness_app.viewmodel.ClientViewModel
+import com.example.xicor_fitness_app.data.db.entities.Client
 
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
