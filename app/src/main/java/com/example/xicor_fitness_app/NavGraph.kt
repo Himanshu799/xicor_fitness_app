@@ -15,6 +15,8 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.xicor_fitness_app.ui.screens.ClientDetailScreen
 import com.example.xicor_fitness_app.ui.screens.EditClientScreen
+import com.example.xicor_fitness_app.ui.screens.ScheduleInformation
+import com.example.xicor_fitness_app.ui.screens.ExerciseWorkoutScreen
 import android.app.Application
 import androidx.compose.ui.platform.LocalContext
 
@@ -24,6 +26,7 @@ import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalContext
 import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
+import java.net.URLDecoder
 
 
 
@@ -64,9 +67,43 @@ fun NavigationGraph(
 
             ScheduleHomeScreen(
                 calendarViewModel = calendarViewModel,
-                clientViewModel = clientViewModel
+                clientViewModel = clientViewModel,
+                navController = navController
+            )
+
+        }
+
+        composable(
+            route = "scheduleInfo/{clientName}/{startTime}/{endTime}/{exercises}",
+            arguments = listOf(
+                navArgument("clientName") { type = NavType.StringType },
+                navArgument("startTime") { type = NavType.StringType },
+                navArgument("endTime") { type = NavType.StringType },
+                navArgument("exercises") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val clientName = backStackEntry.arguments?.getString("clientName") ?: ""
+            val startTime = backStackEntry.arguments?.getString("startTime") ?: ""
+            val endTime = backStackEntry.arguments?.getString("endTime") ?: ""
+            val exercises = URLDecoder.decode(backStackEntry.arguments?.getString("exercises") ?: "", "UTF-8").split(",")
+
+            ScheduleInformation(
+                clientName = clientName,
+                startTime = startTime,
+                endTime = endTime,
+                exercises = exercises,
+                navController = navController
             )
         }
+
+        composable(
+            route = "exerciseDetail/{exercise}",
+            arguments = listOf(navArgument("exercise") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val exercise = backStackEntry.arguments?.getString("exercise") ?: ""
+            ExerciseWorkoutScreen(exerciseName = exercise)
+        }
+
 
 
         composable("settings") {

@@ -15,15 +15,23 @@ import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.clickable
+import androidx.navigation.NavHostController
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+
 
 @Composable
 fun ScheduleHomeScreen(
     calendarViewModel: CalendarViewModel = viewModel(),
-    clientViewModel: ClientViewModel
+    clientViewModel: ClientViewModel,
+    navController: NavHostController
 ) {
     val calendarUIState by calendarViewModel.uiState.collectAsState()
     val appointmentsForDate = calendarViewModel.getAppointments()
     val clientList by clientViewModel.clients.collectAsState()
+
 
     // Sync client list into ViewModel
     LaunchedEffect(clientList) {
@@ -57,7 +65,14 @@ fun ScheduleHomeScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    val exString = URLEncoder.encode(appointment.exercises.joinToString(","), StandardCharsets.UTF_8.name())
+                                    navController.navigate(
+                                        "scheduleInfo/${appointment.client}/${appointment.startTime}/${appointment.endTime}/$exString"
+                                    )
+
+                                },
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
