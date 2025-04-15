@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 @Composable
 fun ScheduleInformation(
@@ -15,6 +17,7 @@ fun ScheduleInformation(
     exercises: List<String>,
     navController: NavHostController
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -34,8 +37,9 @@ fun ScheduleInformation(
             Text("No exercises selected.", style = MaterialTheme.typography.bodyMedium)
         } else {
             exercises.forEach { exercise ->
+                val encodedExercise = URLEncoder.encode(exercise, StandardCharsets.UTF_8.name())
                 OutlinedButton(
-                    onClick = { navController.navigate("exerciseDetail/${exercise}") },
+                    onClick = { navController.navigate("exerciseDetail/$encodedExercise") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
