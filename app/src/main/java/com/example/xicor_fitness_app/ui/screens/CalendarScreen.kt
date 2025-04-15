@@ -33,6 +33,9 @@ fun CalendarScreen(
 ) {
     val calendarUIState by calendarViewModel.uiState.collectAsState()
     val appointmentsForDate = calendarViewModel.getAppointments()
+
+
+
     val clientList by clientViewModel.clients.collectAsState()
 
     LaunchedEffect(clientList) {

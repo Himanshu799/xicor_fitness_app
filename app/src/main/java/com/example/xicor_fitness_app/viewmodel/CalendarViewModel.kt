@@ -1,7 +1,10 @@
 package com.example.xicor_fitness_app.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.xicor_fitness_app.data.db.AppDatabase
+import com.example.xicor_fitness_app.data.db.entities.Appointment
 import com.example.xicor_fitness_app.data.db.entities.Client
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
@@ -12,23 +15,13 @@ import org.json.JSONArray
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
-import com.example.xicor_fitness_app.data.db.AppDatabase
-import com.example.xicor_fitness_app.data.db.entities.Appointment
+import android.util.Log
+import kotlinx.coroutines.withContext
 
-
-data class Appointment(
-    val client: String = "",
-    val date: LocalDate = LocalDate.now(),
-    val startTime: LocalTime = LocalTime.now(),
-    val endTime: LocalTime = LocalTime.now(),
-    val exercises: List<String> = emptyList()
-)
 
 data class CalendarUIState(
     val dateSelected: Boolean = false,
-    val selectedDate: LocalDate = LocalDate.ofEpochDay(0),
+    val selectedDate: LocalDate = LocalDate.now(),
     val appointments: Map<LocalDate, List<Appointment>> = emptyMap(),
     val showDialog: Boolean = false,
     val selectedClient: Client? = null,
@@ -51,6 +44,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
 
     init {
         fetchExercises()
+        fetchClientsAndUpdateUI()
     }
 
     fun fetchExercises() {
@@ -79,47 +73,94 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    private fun fetchClientsAndUpdateUI() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val clients = db.clientDao().getAllClients().first()
+                withContext(Dispatchers.Main) {
+                    updateClientList(clients)
+                    onDateSelected(LocalDate.now())
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
 
 
     fun selectClient(client: Client) {
-        _uiState.value = _uiState.value.copy(selectedClient = client)
+        _uiState.update { it.copy(selectedClient = client) }
     }
 
     fun toggleStartPicker(show: Boolean) {
-        _uiState.value = _uiState.value.copy(showStartPicker = show)
+        _uiState.update { it.copy(showStartPicker = show) }
     }
 
     fun toggleEndPicker(show: Boolean) {
-        _uiState.value = _uiState.value.copy(showEndPicker = show)
+        _uiState.update { it.copy(showEndPicker = show) }
     }
 
     fun updateStartTime(hour: Int, minute: Int) {
-        _uiState.value = _uiState.value.copy(startTime = "%02d:%02d".format(hour, minute))
+        _uiState.update { it.copy(startTime = "%02d:%02d".format(hour, minute)) }
     }
 
     fun updateEndTime(hour: Int, minute: Int) {
-        _uiState.value = _uiState.value.copy(endTime = "%02d:%02d".format(hour, minute))
+        _uiState.update { it.copy(endTime = "%02d:%02d".format(hour, minute)) }
     }
 
     fun addExercise(name: String) {
-        if (!_uiState.value.exerciseList.contains(name)) {
-            val updated = _uiState.value.exerciseList + name
-            _uiState.value = _uiState.value.copy(exerciseList = updated)
+        if (!uiState.value.exerciseList.contains(name)) {
+            _uiState.update { it.copy(exerciseList = it.exerciseList + name) }
         }
     }
 
     fun removeExercise(index: Int) {
         val newList = _uiState.value.exerciseList.filterIndexed { i, _ -> i != index }
-        _uiState.value = _uiState.value.copy(exerciseList = newList)
+        _uiState.update { it.copy(exerciseList = newList) }
     }
 
     fun onDateSelected(date: LocalDate) {
-        _uiState.value = _uiState.value.copy(dateSelected = true, selectedDate = date)
+        _uiState.update { it.copy(dateSelected = true, selectedDate = date) }
+        loadAppointmentsForDate(date)
     }
 
     fun updateClientList(clients: List<Client>) {
-        _uiState.value = _uiState.value.copy(clientList = clients)
+        _uiState.update { it.copy(clientList = clients) }
+        loadAppointmentsForDate(_uiState.value.selectedDate)
     }
+
+    fun loadAppointmentsForDate(date: LocalDate) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val clients: List<Client> = db.clientDao().getAllClients().first()
+
+                // 💡 Specify the type for both lambdas explicitly
+                val allAppointments: List<Appointment> = clients.flatMap { client: Client ->
+                    client.appointments
+                }
+
+                val appointments: List<Appointment> = allAppointments.filter { appointment: Appointment ->
+                    appointment.date == date
+                }
+                val appointmentsForDate = allAppointments.filter { it.date == date }
+
+                withContext(Dispatchers.Main) {
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            appointments = currentState.appointments.toMutableMap().apply {
+                                put(date, appointmentsForDate)
+                            }
+                        )
+                    }
+                }
+
+
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
 
     fun beforeToday(): Boolean = _uiState.value.selectedDate.isBefore(LocalDate.now())
 
@@ -136,25 +177,35 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         val client = _uiState.value.selectedClient ?: return
         val selectedDate = _uiState.value.selectedDate
 
+
         val newAppointment = Appointment(
             client = client.name,
-            date = selectedDate, // include date
+            date = selectedDate,
             startTime = startTime,
             endTime = endTime,
             exercises = _uiState.value.exerciseList
         )
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val updatedClient = client.copy(
-                    appointments = client.appointments + newAppointment
-                )
-                val db = AppDatabase.getDatabase(context)
-
+                val updatedClient = client.copy(appointments = client.appointments + newAppointment)
                 db.clientDao().updateClient(updatedClient)
+
+                Log.d("CalendarVM", "New appointment saved for client: ${client.name}")
+                Log.d("CalendarVM", "Appointment details: $newAppointment")
+
+                val allClients = db.clientDao().getAllClients().first()
+                for (c in allClients) {
+                    Log.d("CalendarVM", "Client: ${c.name}, ID: ${c.id}")
+                    c.appointments.forEachIndexed { index, appt ->
+                        Log.d("CalendarVM", "  Appointment #$index: $appt")
+                    }
+                }
+
+                loadAppointmentsForDate(selectedDate)
 
                 _uiState.update {
                     it.copy(
-                        appointments = it.appointments + (selectedDate to getAppointments() + newAppointment),
                         selectedClient = null,
                         startTime = "09:00",
                         endTime = "10:00",
@@ -175,7 +226,9 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         val currentDate = _uiState.value.selectedDate
         val updatedAppointments = getAppointments().filter { it != appointment }
         _uiState.update {
-            it.copy(appointments = it.appointments + (currentDate to updatedAppointments))
+            it.copy(appointments = it.appointments.toMutableMap().apply {
+                put(currentDate, updatedAppointments)
+            })
         }
     }
 }
