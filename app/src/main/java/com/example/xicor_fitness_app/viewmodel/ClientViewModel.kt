@@ -46,6 +46,15 @@ class ClientViewModel(private val repository: ClientRepository) : ViewModel() {
         }
     }
 
+    fun refreshClients() {
+        viewModelScope.launch {
+            repository.getClients().collect { list ->
+                _clients.value = list
+            }
+        }
+    }
+
+
 
 
 

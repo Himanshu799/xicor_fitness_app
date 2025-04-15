@@ -56,12 +56,18 @@ fun NavigationGraph(
             arguments = listOf(navArgument("clientId") { type = NavType.IntType })
         ) { backStackEntry ->
             val clientId = backStackEntry.arguments?.getInt("clientId") ?: -1
+
+            val context = LocalContext.current.applicationContext as Application
+            val calendarViewModel: CalendarViewModel = viewModel(
+                factory = CalendarViewModelFactory(context)
+            )
+
             ScheduleHomeScreen(
-                clientViewModel = clientViewModel,
-                workoutViewModel = workoutViewModel,
-                clientId = clientId
+                calendarViewModel = calendarViewModel,
+                clientViewModel = clientViewModel
             )
         }
+
 
         composable("settings") {
             SettingsScreen()
