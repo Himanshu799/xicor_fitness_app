@@ -13,11 +13,9 @@ data class Client(
     val dateJoined: String,
     val address: String,
     val phone: String,
-    val fitnessLevel: String,
     val goal: String,
     val email: String,
     val height: Float,
     val weight: Float,
-    val history: String,
     val appointments: List<Appointment> = emptyList()
 )

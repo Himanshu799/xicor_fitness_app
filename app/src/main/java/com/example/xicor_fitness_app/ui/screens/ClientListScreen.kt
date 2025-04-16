@@ -1,5 +1,6 @@
 package com.example.xicor_fitness_app.ui.screens
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,10 +27,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import com.example.xicor_fitness_app.data.db.converters.kgToLbs
+import com.example.xicor_fitness_app.data.db.converters.lbsToKg
+import com.example.xicor_fitness_app.data.db.converters.cmToFeetInches
+import com.example.xicor_fitness_app.data.db.converters.feetInchesToCm
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Calendar
 
 @Composable
 fun ClientListScreen(viewModel: ClientViewModel , navController: NavHostController) {
@@ -94,6 +104,9 @@ fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
     val focusManager = LocalFocusManager.current
     val focusRequesters = List(10) { remember { FocusRequester() } }
 
+    val settingsDataStore = remember { com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore(context) }
+    val useMetric by settingsDataStore.metricUnits.collectAsState(initial = true)
+
     var name by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("") }
     var dateJoined by remember { mutableStateOf("") }
@@ -102,13 +115,37 @@ fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
     var email by remember { mutableStateOf("") }
     var height by remember { mutableStateOf("") }
     var weight by remember { mutableStateOf("") }
-    var history by remember { mutableStateOf("") }
 
-    var fitnessLevel by remember { mutableStateOf("Beginner") }
     var goal by remember { mutableStateOf("Weight Loss") }
 
-    val fitnessOptions = listOf("Beginner", "Intermediate", "Expert")
-    val goalOptions = listOf("Weight Loss", "Muscle Gain", "Endurance", "Flexibility", "General Fitness")
+
+    var heightCm by remember { mutableStateOf("") }
+    var heightFeet by remember { mutableStateOf("") }
+    var heightInches by remember { mutableStateOf("") }
+
+    val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    val calendar = Calendar.getInstance()
+    var dateJoinedLocal by remember { mutableStateOf<LocalDate?>(null) }
+
+    val datePickerDialog = DatePickerDialog(
+        context,
+        { _, year, month, dayOfMonth ->
+            dateJoinedLocal = LocalDate.of(year, month + 1, dayOfMonth)
+        },
+        calendar.get(Calendar.YEAR),
+        calendar.get(Calendar.MONTH),
+        calendar.get(Calendar.DAY_OF_MONTH)
+    )
+
+    fun isValid(): Boolean {
+        return name.isNotBlank() && goal.isNotBlank()
+    }
+
+
+
+
+
+
 
     var errors by remember {
         mutableStateOf<MutableMap<String, String?>>(
@@ -152,12 +189,10 @@ fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
                 dateJoined = dateJoined,
                 address = address,
                 phone = phone,
-                fitnessLevel = fitnessLevel,
                 goal = goal,
                 email = email,
                 height = height.toFloat(),
                 weight = weight.toFloat(),
-                history = history
             )
         )
     }
@@ -166,158 +201,100 @@ fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Add New Client") },
         text = {
-            Box(modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 500.dp)) {
-                LazyColumn(modifier = Modifier.padding(horizontal = 8.dp)) {
-                    item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") })
+                OutlinedTextField(value = age, onValueChange = { age = it }, label = { Text("Age") })
+                OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text("Goal") })
+
+                if (useMetric) {
+                    OutlinedTextField(
+                        value = heightCm,
+                        onValueChange = { heightCm = it },
+                        label = { Text("Height (cm)") }
+                    )
+                    OutlinedTextField(
+                        value = weight,
+                        onValueChange = { weight = it },
+                        label = { Text("Weight (kg)") }
+                    )
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it; errors["name"] = null },
-                            label = { Text("Name") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[0]),
-                            isError = errors["name"] != null,
-                            supportingText = { errors["name"]?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[1].requestFocus() })
+                            value = heightFeet,
+                            onValueChange = { heightFeet = it },
+                            label = { Text("Height (ft)") },
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = heightInches,
+                            onValueChange = { heightInches = it },
+                            label = { Text("Height (in)") },
+                            modifier = Modifier.weight(1f)
                         )
                     }
-                    item {
-                        OutlinedTextField(
-                            value = age,
-                            onValueChange = { age = it; errors["age"] = null },
-                            label = { Text("Age") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[1]),
-                            isError = errors["age"] != null,
-                            supportingText = { errors["age"]?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[2].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = dateJoined,
-                            onValueChange = { dateJoined = it },
-                            label = { Text("Date Joined") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[2]),
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[3].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = address,
-                            onValueChange = { address = it },
-                            label = { Text("Address") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[3]),
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[4].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = email,
-                            onValueChange = { email = it; errors["email"] = null },
-                            label = { Text("Email") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[4]),
-                            isError = errors["email"] != null,
-                            supportingText = { errors["email"]?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[5].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = height,
-                            onValueChange = { height = it; errors["height"] = null },
-                            label = { Text("Height (cm)") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[5]),
-                            isError = errors["height"] != null,
-                            supportingText = { errors["height"]?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[6].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = weight,
-                            onValueChange = { weight = it; errors["weight"] = null },
-                            label = { Text("Weight (kg)") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[6]),
-                            isError = errors["weight"] != null,
-                            supportingText = { errors["weight"]?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[7].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = history,
-                            onValueChange = { history = it },
-                            label = { Text("Medical History") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[7]),
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[8].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = phone,
-                            onValueChange = { phone = it; errors["phone"] = null },
-                            label = { Text("Phone") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[8]),
-                            isError = errors["phone"] != null,
-                            supportingText = { errors["phone"]?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { focusRequesters[9].requestFocus() })
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = fitnessLevel,
-                            onValueChange = { fitnessLevel = it },
-                            label = { Text("Fitness Level") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequesters[9]),
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                            keyboardActions = KeyboardActions(onNext = { }) // Optional
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = goal,
-                            onValueChange = { goal = it },
-                            label = { Text("Goal") },
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = {
-                                validateAndSave()
-                            })
-                        )
-                    }
+                    OutlinedTextField(
+                        value = weight,
+                        onValueChange = { weight = it },
+                        label = { Text("Weight (lbs)") }
+                    )
                 }
+
+                OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone") })
+                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") })
+                OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text("Address") })
+
+                OutlinedTextField(
+                    value = dateJoinedLocal?.format(dateFormatter) ?: "",
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Date Joined") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { datePickerDialog.show() },
+                    enabled = false,
+                    trailingIcon = {
+                        IconButton(onClick = { datePickerDialog.show() }) {
+                            Icon(Icons.Default.DateRange, contentDescription = "Pick date")
+                        }
+                    }
+                )
             }
         },
         confirmButton = {
-            TextButton(onClick = { validateAndSave() }) {
+            TextButton(onClick = {
+                if (isValid()) {
+                    val finalWeight = if (useMetric) {
+                        weight.toFloatOrNull() ?: 0f
+                    } else {
+                        lbsToKg(weight.toFloatOrNull() ?: 0f)
+                    }
+
+                    val finalHeight = if (useMetric) {
+                        heightCm.toFloatOrNull() ?: 0f
+                    } else {
+                        feetInchesToCm(
+                            heightFeet.toIntOrNull() ?: 0,
+                            heightInches.toIntOrNull() ?: 0
+                        )
+                    }
+
+                    onSave(
+                        Client(
+                            name = name,
+                            age = age.toIntOrNull() ?: 0,
+                            goal = goal,
+                            height = finalHeight,
+                            weight = finalWeight,
+                            phone = phone,
+                            email = email,
+                            address = address,
+                            dateJoined = dateJoinedLocal?.format(dateFormatter) ?: ""
+                        )
+                    )
+                } else {
+                    Toast.makeText(context, "Please fill in required fields", Toast.LENGTH_SHORT).show()
+                }
+            }) {
                 Text("Save")
             }
         },
