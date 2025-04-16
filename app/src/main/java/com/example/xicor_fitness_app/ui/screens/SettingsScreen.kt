@@ -3,78 +3,99 @@ package com.example.xicor_fitness_app.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
 
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen() {
-    var isDarkMode by remember { mutableStateOf(false) }
-    var notificationsEnabled by remember { mutableStateOf(true) }
-    var useMetric by remember { mutableStateOf(true) }
+    val context = LocalContext.current
+    val settingsDataStore = remember { SettingsDataStore(context) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Text("Settings", style = MaterialTheme.typography.headlineSmall)
+    val darkMode by settingsDataStore.darkMode.collectAsState(initial = false)
+    val notifications by settingsDataStore.notifications.collectAsState(initial = true)
+    val metricUnits by settingsDataStore.metricUnits.collectAsState(initial = true)
 
-        Spacer(modifier = Modifier.height(24.dp))
+    val scope = rememberCoroutineScope()
 
-        SettingSwitchItem(
-            title = "Dark Mode",
-            checked = isDarkMode,
-            onCheckedChange = { isDarkMode = it }
-        )
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Settings", style = MaterialTheme.typography.headlineSmall)
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(16.dp)
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            SettingToggle(
+                title = "Dark Mode",
+                checked = darkMode,
+                onCheckedChange = {
+                    scope.launch { settingsDataStore.setDarkMode(it) }
+                }
+            )
 
-        SettingSwitchItem(
-            title = "Enable Notifications",
-            checked = notificationsEnabled,
-            onCheckedChange = { notificationsEnabled = it }
-        )
+            SettingToggle(
+                title = "Enable Notifications",
+                checked = notifications,
+                onCheckedChange = {
+                    scope.launch { settingsDataStore.setNotifications(it) }
+                }
+            )
 
-        SettingSwitchItem(
-            title = "Use Metric Units",
-            checked = useMetric,
-            onCheckedChange = { useMetric = it }
-        )
+            SettingToggle(
+                title = "Use Metric Units",
+                checked = metricUnits,
+                onCheckedChange = {
+                    scope.launch { settingsDataStore.setMetricUnits(it) }
+                }
+            )
 
-        Spacer(modifier = Modifier.height(32.dp))
+            Divider()
 
-        Text("About", style = MaterialTheme.typography.titleMedium)
+            Text("About", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("Client Fitness Tracker v1.0\nDeveloped for Sarah Thompson’s personal training business.")
 
-        Text(
-            text = "Client Fitness Tracker v1.0\nDeveloped for Sarah Thompson's personal training business.",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 8.dp)
-        )
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text("Support", style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = "For help, contact: support@fittrackapp.com",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 8.dp)
-        )
+            Text("Support", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("For help, contact: support@fittrackapp.com")
+        }
     }
 }
 
 @Composable
-fun SettingSwitchItem(
+fun SettingToggle(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
     }
 }

@@ -14,7 +14,7 @@ import com.example.xicor_fitness_app.data.db.entities.Exercise
 
 @Database(
     entities = [Client::class, WorkoutSession::class, Exercise::class],
-    version = 11,
+    version = 13,
     exportSchema = false
 )
 
