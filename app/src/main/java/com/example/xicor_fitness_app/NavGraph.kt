@@ -14,18 +14,8 @@ import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.xicor_fitness_app.ui.screens.ClientDetailScreen
+import com.example.xicor_fitness_app.ui.screens.ExerciseDetailScreen
 import com.example.xicor_fitness_app.ui.screens.EditClientScreen
-import android.app.Application
-import androidx.compose.ui.platform.LocalContext
-
-import com.example.xicor_fitness_app.ui.screens.CalendarScreen
-import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
-
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.ui.platform.LocalContext
-import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
-
-
 
 @Composable
 fun NavigationGraph(
@@ -35,32 +25,20 @@ fun NavigationGraph(
     workoutViewModel: WorkoutViewModel
 ) {
     NavHost(navController = navController, startDestination = "clients", modifier = modifier) {
-        composable("calendar") {
-            val context = LocalContext.current.applicationContext as Application
-            val calendarViewModel: CalendarViewModel = viewModel(
-                factory = CalendarViewModelFactory(context)
-            )
-
-            CalendarScreen(
-                calendarViewModel = calendarViewModel,
-                clientViewModel = clientViewModel
-            )
-        }
-
+        composable("calendar") { CalendarScreen() }
 
         composable("clients") {
             ClientListScreen(viewModel = clientViewModel, navController = navController)
         }
-        composable(
-            route = "schedule/{clientId}",
-            arguments = listOf(navArgument("clientId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            val clientId = backStackEntry.arguments?.getInt("clientId") ?: -1
+        composable("schedule") {
             ScheduleHomeScreen(
-                clientViewModel = clientViewModel,
                 workoutViewModel = workoutViewModel,
-                clientId = clientId
+                navController = navController
             )
+        }
+        composable("exercise_detail_screen/{exercises}") { backStackEntry ->
+            val exercises = backStackEntry.arguments?.getString("exercises")?.split(",") ?: emptyList()
+            ExerciseDetailScreen(exercises = exercises)
         }
 
         composable("settings") {

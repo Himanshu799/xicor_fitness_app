@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.xicor_fitness_app.ui.theme.XicorFitnessAppTheme
@@ -29,15 +28,36 @@ import com.example.xicor_fitness_app.viewmodel.ClientViewModelFactory
 import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
 import com.example.xicor_fitness_app.viewmodel.WorkoutViewModelFactory
 import com.example.xicor_fitness_app.repository.WorkoutRepository
+import android.content.Context
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
+import android.Manifest
 
 
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         enableEdgeToEdge()
         setContent {
             ClientFitnessApp(application)
+        }
+    }
+
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (!isGranted) {
+            // Optional: Inform user why it's important
+            TODO()
         }
     }
 }
@@ -46,6 +66,7 @@ class MainActivity : ComponentActivity() {
 fun ClientFitnessApp(application: Application) {
     XicorFitnessAppTheme {
         val navController = rememberNavController()
+        scheduleAppointmentNotifications(LocalContext.current)
 
         // Build Room database and repository manually
         val context = application.applicationContext
@@ -66,7 +87,7 @@ fun ClientFitnessApp(application: Application) {
         val bottomNavItems = listOf(
             BottomNavItem("clients", "Clients", Icons.Default.AccountBox),
             BottomNavItem("calendar", "Calendar", Icons.Default.DateRange),
-            BottomNavItem("schedule/1", "Schedule", Icons.Default.Home),
+            BottomNavItem("schedule", "Schedule", Icons.Default.Home),
             BottomNavItem("settings", "Settings", Icons.Default.Settings)
         )
 
@@ -82,4 +103,16 @@ fun ClientFitnessApp(application: Application) {
             )
         }
     }
+}
+
+fun scheduleAppointmentNotifications(context: Context) {
+    val request = PeriodicWorkRequestBuilder<AppointmentNotificationWorker>(
+        15, TimeUnit.MINUTES
+    ).build()
+
+    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        "CheckAppointments",
+        ExistingPeriodicWorkPolicy.KEEP,
+        request
+    )
 }

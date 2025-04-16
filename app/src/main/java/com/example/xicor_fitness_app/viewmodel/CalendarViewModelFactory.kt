@@ -1,17 +1,18 @@
 package com.example.xicor_fitness_app.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.xicor_fitness_app.ClientApplication
 
-class CalendarViewModelFactory(
-    private val application: Application
-) : ViewModelProvider.AndroidViewModelFactory(application) {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(CalendarViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return CalendarViewModel(application) as T
+object CalendarViewModelFactory {
+    val Factory = viewModelFactory {
+        initializer {
+            CalendarViewModel(clientApplication().container.appointmentRepository, clientApplication().container.clientRepository)
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
+
+fun CreationExtras.clientApplication(): ClientApplication =
+    (this[AndroidViewModelFactory.APPLICATION_KEY] as ClientApplication)

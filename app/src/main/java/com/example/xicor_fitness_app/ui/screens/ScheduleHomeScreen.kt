@@ -1,5 +1,6 @@
 package com.example.xicor_fitness_app.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,135 +9,52 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
 import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import com.example.xicor_fitness_app.data.db.entities.Appointment
+import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
+import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleHomeScreen(
-    clientViewModel: ClientViewModel,
+    calendarViewModel: CalendarViewModel = viewModel(factory = CalendarViewModelFactory.Factory),
     workoutViewModel: WorkoutViewModel,
-    clientId: Int
+    navController: NavController
 ) {
-    val context = LocalContext.current
-    val clients by clientViewModel.clients.collectAsState()
+    Column(modifier = Modifier.padding(16.dp)) {
+        Text("Today's Schedule", style = MaterialTheme.typography.titleLarge)
 
-    val selectedClient = clients.find { it.id == clientId }
+        Spacer(modifier = Modifier.height(16.dp))
 
-    var selectedDate by remember { mutableStateOf(LocalDate.now()) }
-    var showDatePicker by remember { mutableStateOf(false) }
-
-    val appointmentsForDate = selectedClient
-        ?.appointments
-        ?.filter { it.date == selectedDate }
-        ?: emptyList()
-
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp)
-    ) {
-        Text("View Appointments", style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // 👇 New Rectangular Date Picker Tab
-        OutlinedButton(
-            onClick = { showDatePicker = true },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Selected Date: $selectedDate")
-        }
-
-        if (showDatePicker) {
-            DatePickerDialog(onDismissRequest = { showDatePicker = false },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showDatePicker = false
-                    }) {
-                        Text("OK")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = {
-                        showDatePicker = false
-                    }) {
-                        Text("Cancel")
-                    }
-                }
-            ) {
-                val datePickerState = rememberDatePickerState(
-                    initialSelectedDateMillis = selectedDate
-                        .atStartOfDay(ZoneId.systemDefault())
-                        .toInstant()
-                        .toEpochMilli()
-                )
-                DatePicker(
-                    state = datePickerState
-                )
-
-                LaunchedEffect(datePickerState.selectedDateMillis) {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val newDate = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneId.systemDefault())
-                            .toLocalDate()
-                        if (newDate != selectedDate) {
-                            selectedDate = newDate
+        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+            items(calendarViewModel.fetchAppointmentsForToday()) { appointment ->
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                        .clickable {
+                            // Navigate to the ExerciseDetailScreen with the selected appointment's exercises
+                            navController.navigate(
+                                "exercise_detail_screen/${
+                                    appointment.exercises.joinToString(
+                                        ","
+                                    )
+                                }"
+                            )
                         }
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text("Appointments on $selectedDate", style = MaterialTheme.typography.titleMedium)
-        Spacer(modifier = Modifier.height(8.dp))
-
-        if (appointmentsForDate.isEmpty()) {
-            Text("No appointments found.", style = MaterialTheme.typography.bodyMedium)
-        } else {
-            LazyColumn {
-                items(appointmentsForDate) { appointment ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text("Client: ${appointment.client}", style = MaterialTheme.typography.titleMedium)
-                            Text("Time: ${appointment.startTime} - ${appointment.endTime}")
-                            Text("Exercises: ${appointment.exercises.joinToString()}")
-                        }
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(appointment.client, style = MaterialTheme.typography.titleLarge)
+                        Text("Time: ${appointment.startTime} - ${appointment.endTime}")
+                        Text("Exercises: ${appointment.exercises.joinToString()}")
                     }
                 }
             }
         }
     }
-}
-
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DatePickerField(
-    selectedDate: LocalDate,
-    onDateChange: (LocalDate) -> Unit
-) {
-    val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = selectedDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    )
-
-    LaunchedEffect(datePickerState.selectedDateMillis) {
-        datePickerState.selectedDateMillis?.let { millis ->
-            val newDate = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
-            if (newDate != selectedDate) {
-                onDateChange(newDate)
-            }
-        }
-    }
-
-    DatePicker(state = datePickerState)
 }
