@@ -23,4 +23,9 @@ class WorkoutRepository(private val workoutDao: WorkoutDao) {
 
     suspend fun insertExercises(exercises: List<Exercise>) =
         workoutDao.insertExercises(exercises)
+
+    suspend fun getCompletedExerciseNames(clientId: Int): List<String> {
+        return workoutDao.getCompletedExerciseNames(clientId)
+    }
+
 }

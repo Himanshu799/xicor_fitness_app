@@ -91,18 +91,20 @@ fun NavigationGraph(
                 endTime = endTime,
                 exercises = exercises,
                 clientId = clientId,
-                navController = navController
+                navController = navController,
+                workoutViewModel = workoutViewModel
             )
         }
 
         composable(
-            route = "exerciseDetail/{exercise}/{clientId}/{clientName}/{startTime}/{endTime}",
+            route = "exerciseDetail/{exercise}/{clientId}/{clientName}/{startTime}/{endTime}/{exercises}",
             arguments = listOf(
                 navArgument("exercise") { type = NavType.StringType },
                 navArgument("clientId") { type = NavType.IntType },
                 navArgument("clientName") { type = NavType.StringType },
                 navArgument("startTime") { type = NavType.StringType },
-                navArgument("endTime") { type = NavType.StringType }
+                navArgument("endTime") { type = NavType.StringType },
+                navArgument("exercises") { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val exercise = backStackEntry.arguments?.getString("exercise") ?: ""
@@ -110,6 +112,9 @@ fun NavigationGraph(
             val clientName = backStackEntry.arguments?.getString("clientName") ?: ""
             val startTime = backStackEntry.arguments?.getString("startTime") ?: ""
             val endTime = backStackEntry.arguments?.getString("endTime") ?: ""
+            val allExercisesEncoded = backStackEntry.arguments?.getString("exercises") ?: ""
+            val allExercises = java.net.URLDecoder.decode(allExercisesEncoded, "UTF-8").split(",")
+
 
             ExerciseWorkoutScreen(
                 exerciseName = exercise,
@@ -118,7 +123,8 @@ fun NavigationGraph(
                 navController = navController,
                 clientName = clientName,
                 startTime = startTime,
-                endTime = endTime
+                endTime = endTime,
+                allExercises = allExercises
             )
         }
 
