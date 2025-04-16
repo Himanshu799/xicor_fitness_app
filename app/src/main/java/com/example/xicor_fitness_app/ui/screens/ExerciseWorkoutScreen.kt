@@ -8,8 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -31,6 +30,11 @@ fun ExerciseWorkoutScreen(exerciseName: String) {
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
+    // Timer states
+    var seconds by remember { mutableStateOf(0) }
+    var timerRunning by remember { mutableStateOf(false) }
+    var job by remember { mutableStateOf<Job?>(null) }
+
     LaunchedEffect(formattedName) {
         isLoading = true
         errorMessage = null
@@ -42,6 +46,14 @@ fun ExerciseWorkoutScreen(exerciseName: String) {
             isLoading = false
         }
     }
+
+    fun formatTime(totalSeconds: Int): String {
+        val hours = totalSeconds / 3600
+        val minutes = (totalSeconds % 3600) / 60
+        val secs = totalSeconds % 60
+        return String.format("%02d Hr: %02d Min: %02d Sec", hours, minutes, secs)
+    }
+
 
     Column(
         modifier = Modifier
@@ -77,6 +89,50 @@ fun ExerciseWorkoutScreen(exerciseName: String) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text("Instructions:", style = MaterialTheme.typography.titleSmall)
                         Text(exerciseInfo!!.instructions)
+                        Divider()
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text("Timer", style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = formatTime(seconds),
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row {
+                            Button(
+                                onClick = {
+                                    if (!timerRunning) {
+                                        timerRunning = true
+                                        job = CoroutineScope(Dispatchers.Main).launch {
+                                            while (isActive) {
+                                                delay(1000)
+                                                seconds++
+                                            }
+                                        }
+                                    }
+                                },
+                                enabled = !timerRunning,
+                                modifier = Modifier.padding(end = 8.dp)
+                            ) {
+                                Text("Start")
+                            }
+
+                            Button(
+                                onClick = {
+                                    timerRunning = false
+                                    job?.cancel()
+                                },
+                                enabled = timerRunning,
+                                modifier = Modifier.padding(end = 8.dp)
+                            ) {
+                                Text("Stop")
+                            }
+
+
+                        }
                     }
                 }
             }
