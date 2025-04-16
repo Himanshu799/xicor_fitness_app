@@ -48,7 +48,7 @@ fun FetchAllInfoScreen(
             Text("No workouts recorded.")
         } else {
             workoutSessions.forEach { session ->
-                Text("• ${session.exerciseName} - ${session.durationInSeconds}s on ${session.date}")
+                Text("•${session.exerciseDoneTrue} ${session.exerciseName} - ${session.durationInSeconds}s on ${session.date}")
             }
         }
     }

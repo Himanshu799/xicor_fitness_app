@@ -57,6 +57,8 @@ fun ExerciseWorkoutScreen(
     var timerRunning by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
 
+
+
     LaunchedEffect(formattedName) {
         isLoading = true
         errorMessage = null
@@ -184,7 +186,8 @@ fun ExerciseWorkoutScreen(
                                                     clientId = clientId,
                                                     exerciseName = formattedName,
                                                     durationInSeconds = durationInSeconds,
-                                                    date = currentDate
+                                                    date = currentDate,
+                                                    exerciseDoneTrue = true
                                                 )
 
                                                 Log.d("WorkoutLogger", " Stored session for clientId: $clientId | Exercise: $formattedName | Duration: ${durationInSeconds}s | Date: $currentDate")

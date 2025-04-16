@@ -10,5 +10,6 @@ data class WorkoutSession(
     val clientId: Int,
     val exerciseName: String,
     val durationInSeconds: Int,
-    val date: String
+    val date: String,
+    val exerciseDoneTrue: Boolean = false
 )
