@@ -1,24 +1,29 @@
 package com.example.xicor_fitness_app.ui.screens
 
 //package com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
+
+
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
+import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
 import kotlinx.coroutines.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
-import android.util.Log
-
 import java.text.SimpleDateFormat
 import java.util.*
-import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
-import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+import androidx.compose.ui.text.style.TextAlign
+
 
 
 data class ExerciseInfo(
@@ -28,7 +33,7 @@ data class ExerciseInfo(
     val bodyPart: String,
     val equipment: String,
     val difficulty: String,
-    val instructions: String
+    val instructions: List<String>
 )
 
 @Composable
@@ -100,65 +105,115 @@ fun ExerciseWorkoutScreen(
                         Text("Difficulty: ${exerciseInfo!!.difficulty}")
                         Spacer(modifier = Modifier.height(12.dp))
                         Text("Instructions:", style = MaterialTheme.typography.titleSmall)
-                        Text(exerciseInfo!!.instructions)
+
+                        exerciseInfo!!.instructions.forEach { line ->
+                            Text(
+                                text = "• $line",
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            )
+                        }
+
+
                         Divider()
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        Text("Timer", style = MaterialTheme.typography.titleMedium)
-                        Spacer(modifier = Modifier.height(8.dp))
+                        var isCompleted by remember { mutableStateOf(false) }
 
-                        Text(
-                            text = formatTime(durationInSeconds),
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            elevation = CardDefaults.cardElevation(6.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("Workout Timer", style = MaterialTheme.typography.titleLarge)
+                                Spacer(modifier = Modifier.height(16.dp))
 
-                        Row {
-                            Button(
-                                onClick = {
-                                    if (!timerRunning) {
-                                        timerRunning = true
-                                        job = CoroutineScope(Dispatchers.Main).launch {
-                                            while (isActive) {
-                                                delay(1000)
-                                                durationInSeconds++
-                                            }
+                                Text(
+                                    text = formatTime(durationInSeconds),
+                                    style = MaterialTheme.typography.displaySmall,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    maxLines = 1,
+                                    textAlign = TextAlign.Center
+                                )
+
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                when {
+                                    !timerRunning && !isCompleted -> {
+                                        Button(
+                                            onClick = {
+                                                timerRunning = true
+                                                job = CoroutineScope(Dispatchers.Main).launch {
+                                                    while (isActive) {
+                                                        delay(1000)
+                                                        durationInSeconds++
+                                                    }
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primary, // blue/purple-ish
+                                                contentColor = MaterialTheme.colorScheme.onPrimary // usually white
+                                            )
+                                        ) {
+                                            Text("Start")
                                         }
                                     }
-                                },
-                                enabled = !timerRunning,
-                                modifier = Modifier.padding(end = 8.dp)
-                            ) {
-                                Text("Start")
+
+                                    timerRunning -> {
+                                        Button(
+                                            onClick = {
+                                                timerRunning = false
+                                                job?.cancel()
+                                                isCompleted = true
+
+                                                val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                                                val currentDate = dateFormat.format(Date())
+
+                                                val session = WorkoutSession(
+                                                    clientId = clientId,
+                                                    exerciseName = formattedName,
+                                                    durationInSeconds = durationInSeconds,
+                                                    date = currentDate
+                                                )
+
+                                                Log.d("WorkoutLogger", " Stored session for clientId: $clientId | Exercise: $formattedName | Duration: ${durationInSeconds}s | Date: $currentDate")
+                                                workoutViewModel.addSession(session)
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = Color(0xFFD32F2F), // Vibrant Orange
+                                                contentColor = Color.White
+                                            )
+
+                                        ) {
+                                            Text("Stop")
+                                        }
+                                    }
+
+                                    isCompleted -> {
+                                        Button(
+                                            onClick = { /* no-op */ },
+                                            enabled = false,
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = Color(0xFF00C853), // bright green
+                                                contentColor = Color.White,
+                                                disabledContainerColor = Color(0xFF00C853),
+                                                disabledContentColor = Color.White
+                                            )
+
+                                        ) {
+                                            Text("Done Exercise")
+                                        }
+                                    }
+                                }
                             }
-
-                            Button(
-                                onClick = {
-                                    timerRunning = false
-                                    job?.cancel()
-
-                                    // Format current date
-                                    val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                                    val currentDate = dateFormat.format(Date())
-
-                                    // Create and insert WorkoutSession
-                                    val session = WorkoutSession(
-                                        clientId = clientId,
-                                        exerciseName = formattedName,
-                                        durationInSeconds = durationInSeconds,
-                                        date = currentDate
-                                    )
-                                    Log.d("WorkoutLogger", " Stored session for clientId: $clientId | Exercise: $formattedName | Duration: ${durationInSeconds}s | Date: $currentDate")
-                                    workoutViewModel.addSession(session)
-                                },
-                                enabled = timerRunning,
-                                modifier = Modifier.padding(end = 8.dp)
-                            ) {
-                                Text("Stop")
-                            }
-
-
                         }
+
                     }
                 }
             }
@@ -198,6 +253,8 @@ suspend fun fetchExerciseDetails(name: String): ExerciseInfo = withContext(Dispa
         bodyPart = json.getString("bodyPart"),
         equipment = json.getString("equipment"),
         difficulty = json.optString("difficulty"),
-        instructions = json.optString("instructions")
+        instructions = json.optJSONArray("instructions")?.let { array ->
+            List(array.length()) { index -> array.getString(index) }
+        } ?: emptyList()
     )
 }
