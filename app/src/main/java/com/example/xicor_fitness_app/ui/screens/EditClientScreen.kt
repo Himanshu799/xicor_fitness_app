@@ -41,9 +41,7 @@ fun EditClientScreen(
         var email by remember { mutableStateOf(existingClient.email) }
         var height by remember { mutableStateOf(existingClient.height.toString()) }
         var weight by remember { mutableStateOf(existingClient.weight.toString()) }
-        var fitnessLevel by remember { mutableStateOf(existingClient.fitnessLevel) }
         var goal by remember { mutableStateOf(existingClient.goal) }
-        var history by remember { mutableStateOf(existingClient.history) }
 
         var errors by remember {
             mutableStateOf<MutableMap<String, String?>>(
@@ -102,9 +100,7 @@ fun EditClientScreen(
                                 email = email,
                                 height = height.toFloat(),
                                 weight = weight.toFloat(),
-                                fitnessLevel = fitnessLevel,
                                 goal = goal,
-                                history = history
                             )
                             clientViewModel.updateClient(updatedClient)
                             Toast.makeText(context, "Client updated", Toast.LENGTH_SHORT).show()
@@ -135,9 +131,7 @@ fun EditClientScreen(
                 item { ErrorField("email", email, errors, { email = it }, ImeAction.Next) { focusManager.moveFocus(FocusDirection.Down) } }
                 item { ErrorField("height", height, errors, { height = it }, ImeAction.Next) { focusManager.moveFocus(FocusDirection.Down) } }
                 item { ErrorField("weight", weight, errors, { weight = it }, ImeAction.Next) { focusManager.moveFocus(FocusDirection.Down) } }
-                item { StandardField("Medical History", history, { history = it }, ImeAction.Next) { focusManager.moveFocus(FocusDirection.Down) } }
                 item { ErrorField("phone", phone, errors, { phone = it }, ImeAction.Next) { focusManager.moveFocus(FocusDirection.Down) } }
-                item { StandardField("Fitness Level", fitnessLevel, { fitnessLevel = it }, ImeAction.Next) { focusManager.moveFocus(FocusDirection.Down) } }
                 item { StandardField("Goal", goal, { goal = it }, ImeAction.Done) {
                     // Trigger save action
                     Toast.makeText(context, "Saving client...", Toast.LENGTH_SHORT).show()

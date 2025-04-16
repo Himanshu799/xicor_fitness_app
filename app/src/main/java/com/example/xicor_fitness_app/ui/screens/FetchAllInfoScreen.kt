@@ -32,12 +32,10 @@ fun FetchAllInfoScreen(
             Text("Email: ${it.email}")
             Text("Phone: ${it.phone}")
             Text("Goal: ${it.goal}")
-            Text("Fitness Level: ${it.fitnessLevel}")
             Text("Weight: ${it.weight} kg")
             Text("Height: ${it.height} cm")
             Text("Address: ${it.address}")
             Text("Date Joined: ${it.dateJoined}")
-            Text("Medical History: ${it.history}")
         } ?: Text("Client not found.")
 
         Divider(modifier = Modifier.padding(vertical = 8.dp))

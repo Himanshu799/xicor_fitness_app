@@ -67,12 +67,10 @@ class ClientViewModel(private val repository: ClientRepository) : ViewModel() {
                     dateJoined = "2024-01-01",
                     address = "123 Fitness Ave",
                     phone = "9876543210",
-                    fitnessLevel = "Intermediate",
                     goal = "General Fitness",
                     email = "ded",
                     height = 23f,
                     weight = 33f,
-                    history = "12"
 
                 )
             )

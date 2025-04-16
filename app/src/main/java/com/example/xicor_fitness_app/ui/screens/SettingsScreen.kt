@@ -1,5 +1,9 @@
 package com.example.xicor_fitness_app.ui.screens
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -9,11 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
-
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,9 +24,28 @@ fun SettingsScreen() {
 
     val darkMode by settingsDataStore.darkMode.collectAsState(initial = false)
     val notifications by settingsDataStore.notifications.collectAsState(initial = true)
+    val vibrationEnabled by settingsDataStore.vibrationEnabled.collectAsState(initial = true)
     val metricUnits by settingsDataStore.metricUnits.collectAsState(initial = true)
 
     val scope = rememberCoroutineScope()
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
+            scope.launch {
+                settingsDataStore.setNotifications(isGranted)
+            }
+        }
+    )
+
+    val vibrationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
+            scope.launch {
+                settingsDataStore.setVibrationEnabled(isGranted)
+            }
+        }
+    )
 
     Scaffold(
         topBar = {
@@ -55,8 +74,26 @@ fun SettingsScreen() {
             SettingToggle(
                 title = "Enable Notifications",
                 checked = notifications,
-                onCheckedChange = {
-                    scope.launch { settingsDataStore.setNotifications(it) }
+                onCheckedChange = { enabled ->
+                    scope.launch {
+                        settingsDataStore.setNotifications(enabled)
+                    }
+                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            )
+
+            SettingToggle(
+                title = "Enable Vibration",
+                checked = vibrationEnabled,
+                onCheckedChange = { enabled ->
+                    scope.launch {
+                        settingsDataStore.setVibrationEnabled(enabled)
+                    }
+                    if (enabled) {
+                        vibrationPermissionLauncher.launch(Manifest.permission.VIBRATE)
+                    }
                 }
             )
 

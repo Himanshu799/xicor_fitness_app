@@ -40,9 +40,7 @@ fun ClientDetailScreen(
             Text("Height: ${it.height} cm")
             Text("Weight: ${it.weight} kg")
             Text("Phone: ${it.phone}")
-            Text("Fitness Level: ${it.fitnessLevel}")
             Text("Goal: ${it.goal}")
-            Text("Medical History: ${it.history}")
 
             Spacer(modifier = Modifier.height(24.dp))
 

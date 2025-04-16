@@ -2,6 +2,7 @@ package com.example.xicor_fitness_app.data.db.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.*
+import com.example.xicor_fitness_app.data.db.entities.Appointment
 import com.example.xicor_fitness_app.data.db.entities.Client
 import kotlinx.coroutines.flow.Flow
 

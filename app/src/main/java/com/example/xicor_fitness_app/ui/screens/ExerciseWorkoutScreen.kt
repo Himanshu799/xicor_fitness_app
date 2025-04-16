@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
 import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
@@ -24,8 +25,9 @@ import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
-
-
+import com.example.xicor_fitness_app.formatTime
+import com.example.xicor_fitness_app.notifyWorkoutFinished
+import com.example.xicor_fitness_app.vibrate
 
 data class ExerciseInfo(
     val gifUrl: String,
@@ -57,6 +59,7 @@ fun ExerciseWorkoutScreen(
     var durationInSeconds by remember { mutableStateOf(0) }
     var timerRunning by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
+    val context = LocalContext.current
 
 
 
@@ -70,13 +73,6 @@ fun ExerciseWorkoutScreen(
         } finally {
             isLoading = false
         }
-    }
-
-    fun formatTime(totalSeconds: Int): String {
-        val hours = totalSeconds / 3600
-        val minutes = (totalSeconds % 3600) / 60
-        val secs = totalSeconds % 60
-        return String.format("%02d Hr: %02d Min: %02d Sec", hours, minutes, secs)
     }
 
 
@@ -127,6 +123,7 @@ fun ExerciseWorkoutScreen(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         var isCompleted by remember { mutableStateOf(false) }
+                        val scope = rememberCoroutineScope()
 
                         Card(
                             modifier = Modifier
@@ -157,7 +154,7 @@ fun ExerciseWorkoutScreen(
                                         Button(
                                             onClick = {
                                                 timerRunning = true
-                                                job = CoroutineScope(Dispatchers.Main).launch {
+                                                job = scope.launch {
                                                     while (isActive) {
                                                         delay(1000)
                                                         durationInSeconds++
@@ -173,7 +170,7 @@ fun ExerciseWorkoutScreen(
                                         }
                                     }
 
-                                    timerRunning -> {
+                                    timerRunning && !isCompleted -> {
                                         Button(
                                             onClick = {
                                                 timerRunning = false
@@ -191,8 +188,11 @@ fun ExerciseWorkoutScreen(
                                                     exerciseDoneTrue = true
                                                 )
 
-                                                Log.d("WorkoutLogger", " Stored session for clientId: $clientId | Exercise: $formattedName | Duration: ${durationInSeconds}s | Date: $currentDate")
+                                                Log.d("WorkoutLogger", "Stored session for clientId: $clientId | Exercise: $formattedName | Duration: ${durationInSeconds}s | Date: $currentDate")
                                                 workoutViewModel.addSession(session)
+
+                                                notifyWorkoutFinished(context = context, exerciseName = formattedName, durationInSeconds = durationInSeconds)
+                                                vibrate(context)
                                             },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = Color(0xFFD32F2F), // Vibrant Orange
