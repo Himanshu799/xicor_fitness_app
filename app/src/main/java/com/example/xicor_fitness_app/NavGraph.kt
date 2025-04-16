@@ -27,11 +27,9 @@ import com.example.xicor_fitness_app.repository.WorkoutRepository
 import com.example.xicor_fitness_app.viewmodel.WorkoutViewModelFactory
 
 
-import com.example.xicor_fitness_app.ui.screens.CalendarScreen
 import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
 
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.ui.platform.LocalContext
 import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
 import java.net.URLDecoder
 
@@ -42,15 +40,11 @@ fun NavigationGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     clientViewModel: ClientViewModel,
-    workoutViewModel: WorkoutViewModel
+    workoutViewModel: WorkoutViewModel,
+    calendarViewModel: CalendarViewModel
 ) {
     NavHost(navController = navController, startDestination = "clients", modifier = modifier) {
         composable("calendar") {
-            val context = LocalContext.current.applicationContext as Application
-            val calendarViewModel: CalendarViewModel = viewModel(
-                factory = CalendarViewModelFactory(context)
-            )
-
             CalendarScreen(
                 calendarViewModel = calendarViewModel,
                 clientViewModel = clientViewModel
@@ -66,11 +60,6 @@ fun NavigationGraph(
             arguments = listOf(navArgument("clientId") { type = NavType.IntType })
         ) { backStackEntry ->
             val clientId = backStackEntry.arguments?.getInt("clientId") ?: -1
-
-            val context = LocalContext.current.applicationContext as Application
-            val calendarViewModel: CalendarViewModel = viewModel(
-                factory = CalendarViewModelFactory(context)
-            )
 
             ScheduleHomeScreen(
                 calendarViewModel = calendarViewModel,

@@ -1,9 +1,6 @@
 package com.example.xicor_fitness_app.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.xicor_fitness_app.data.db.AppDatabase
 import com.example.xicor_fitness_app.data.db.entities.Appointment
 import com.example.xicor_fitness_app.data.db.entities.Client
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +13,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import android.util.Log
+import androidx.lifecycle.ViewModel
+import com.example.xicor_fitness_app.repository.ClientRepository
 import kotlinx.coroutines.withContext
 
 
@@ -34,17 +33,24 @@ data class CalendarUIState(
     val showEndPicker: Boolean = false
 )
 
-class CalendarViewModel(application: Application) : AndroidViewModel(application) {
+class CalendarViewModel(clientRepository: ClientRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CalendarUIState())
     val uiState: StateFlow<CalendarUIState> = _uiState.asStateFlow()
 
-    private val context = application.applicationContext
-    private val db = AppDatabase.getDatabase(context)
+    private val _clients = MutableStateFlow<List<Client>>(emptyList())
+    val clients: StateFlow<List<Client>> = _clients
+
+    private val repository = clientRepository
 
     init {
         fetchExercises()
         fetchClientsAndUpdateUI()
+        viewModelScope.launch {
+            clientRepository.getClients().collect { list ->
+                _clients.value = list
+            }
+        }
     }
 
     fun fetchExercises() {
@@ -76,7 +82,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     private fun fetchClientsAndUpdateUI() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val clients = db.clientDao().getAllClients().first()
+                val clients = clients.first()
                 withContext(Dispatchers.Main) {
                     updateClientList(clients)
                     onDateSelected(LocalDate.now())
@@ -132,7 +138,7 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
     fun loadAppointmentsForDate(date: LocalDate) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val clients: List<Client> = db.clientDao().getAllClients().first()
+                val clients: List<Client> = clients.first()
 
                 // 💡 Specify the type for both lambdas explicitly
                 val allAppointments: List<Appointment> = clients.flatMap { client: Client ->
@@ -189,12 +195,14 @@ class CalendarViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val updatedClient = client.copy(appointments = client.appointments + newAppointment)
-                db.clientDao().updateClient(updatedClient)
+                viewModelScope.launch {
+                    repository.updateClient(updatedClient)
+                }
 
                 Log.d("CalendarVM", "New appointment saved for client: ${client.name}")
                 Log.d("CalendarVM", "Appointment details: $newAppointment")
 
-                val allClients = db.clientDao().getAllClients().first()
+                val allClients = clients.first()
                 for (c in allClients) {
                     Log.d("CalendarVM", "Client: ${c.name}, ID: ${c.id}")
                     c.appointments.forEachIndexed { index, appt ->

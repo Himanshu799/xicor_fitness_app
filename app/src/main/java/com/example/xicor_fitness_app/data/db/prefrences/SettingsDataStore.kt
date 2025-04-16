@@ -12,6 +12,7 @@ object SettingsKeys {
     val DARK_MODE = booleanPreferencesKey("dark_mode")
     val NOTIFICATIONS = booleanPreferencesKey("notifications")
     val METRIC_UNITS = booleanPreferencesKey("metric_units")
+    val VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
 }
 
 class SettingsDataStore(private val context: Context) {
@@ -24,6 +25,9 @@ class SettingsDataStore(private val context: Context) {
     val metricUnits: Flow<Boolean> = context.dataStore.data
         .map { it[SettingsKeys.METRIC_UNITS] ?: true }
 
+    val vibrationEnabled: Flow<Boolean> = context.dataStore.data
+        .map { it[SettingsKeys.VIBRATION_ENABLED] ?: true }
+
     suspend fun setDarkMode(enabled: Boolean) {
         context.dataStore.edit { it[SettingsKeys.DARK_MODE] = enabled }
     }
@@ -34,5 +38,11 @@ class SettingsDataStore(private val context: Context) {
 
     suspend fun setMetricUnits(enabled: Boolean) {
         context.dataStore.edit { it[SettingsKeys.METRIC_UNITS] = enabled }
+    }
+
+    suspend fun setVibrationEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[SettingsKeys.VIBRATION_ENABLED] = enabled
+        }
     }
 }
