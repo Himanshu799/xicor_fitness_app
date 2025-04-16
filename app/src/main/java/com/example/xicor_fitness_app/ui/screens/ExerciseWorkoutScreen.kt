@@ -23,6 +23,7 @@ import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.ui.text.style.TextAlign
+import androidx.navigation.NavHostController
 
 
 
@@ -40,7 +41,11 @@ data class ExerciseInfo(
 fun ExerciseWorkoutScreen(
     exerciseName: String,
     clientId: Int,
-    workoutViewModel: WorkoutViewModel
+    workoutViewModel: WorkoutViewModel,
+    navController: NavHostController,
+    clientName: String,         // Add this
+    startTime: String,          // Add this
+    endTime: String
 ) {
     val formattedName = exerciseName.replace("+", " ")
     var exerciseInfo by remember { mutableStateOf<ExerciseInfo?>(null) }
@@ -196,6 +201,14 @@ fun ExerciseWorkoutScreen(
                                     }
 
                                     isCompleted -> {
+                                        val encodedExercises = java.net.URLEncoder.encode(formattedName, "UTF-8")
+
+                                        LaunchedEffect(Unit) {
+                                            delay(5000)
+                                            navController.navigate(
+                                                "scheduleInfo/${clientName}/${startTime}/${endTime}/$encodedExercises/$clientId"
+                                            )
+                                        }
                                         Button(
                                             onClick = { /* no-op */ },
                                             enabled = false,

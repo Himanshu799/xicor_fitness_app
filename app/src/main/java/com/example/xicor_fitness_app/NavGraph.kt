@@ -75,7 +75,7 @@ fun NavigationGraph(
             ScheduleHomeScreen(
                 calendarViewModel = calendarViewModel,
                 clientViewModel = clientViewModel,
-                navController = navController
+                navController = navController,
             )
 
         }
@@ -107,21 +107,32 @@ fun NavigationGraph(
         }
 
         composable(
-            route = "exerciseDetail/{exercise}/{clientId}",
+            route = "exerciseDetail/{exercise}/{clientId}/{clientName}/{startTime}/{endTime}",
             arguments = listOf(
                 navArgument("exercise") { type = NavType.StringType },
-                navArgument("clientId") { type = NavType.IntType }
+                navArgument("clientId") { type = NavType.IntType },
+                navArgument("clientName") { type = NavType.StringType },
+                navArgument("startTime") { type = NavType.StringType },
+                navArgument("endTime") { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val exercise = backStackEntry.arguments?.getString("exercise") ?: ""
             val clientId = backStackEntry.arguments?.getInt("clientId") ?: -1
+            val clientName = backStackEntry.arguments?.getString("clientName") ?: ""
+            val startTime = backStackEntry.arguments?.getString("startTime") ?: ""
+            val endTime = backStackEntry.arguments?.getString("endTime") ?: ""
 
             ExerciseWorkoutScreen(
                 exerciseName = exercise,
                 clientId = clientId,
-                workoutViewModel = workoutViewModel
+                workoutViewModel = workoutViewModel,
+                navController = navController,
+                clientName = clientName,
+                startTime = startTime,
+                endTime = endTime
             )
         }
+
 
         composable("fetchAllInfo/{clientId}") { backStackEntry ->
             val clientId = backStackEntry.arguments?.getString("clientId")?.toIntOrNull() ?: return@composable
