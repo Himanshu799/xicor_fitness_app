@@ -4,16 +4,12 @@ import android.app.TimePickerDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,6 +21,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import androidx.compose.foundation.clickable
+import kotlinx.coroutines.launch
+import java.time.LocalTime
 
 @Composable
 fun CalendarScreen(
@@ -149,6 +147,8 @@ fun SetAppointmentDialog(
 ) {
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     if (calendarUIState.showStartPicker) {
         TimePickerDialog(
@@ -160,7 +160,11 @@ fun SetAppointmentDialog(
             calendarViewModel.getHour(calendarUIState.startTime),
             calendarViewModel.getMinutes(calendarUIState.startTime),
             true
-        ).show()
+        ).apply {
+            setOnCancelListener {
+                calendarViewModel.toggleStartPicker(false)
+            }
+        }.show()
     }
 
     if (calendarUIState.showEndPicker) {
@@ -173,7 +177,11 @@ fun SetAppointmentDialog(
             calendarViewModel.getHour(calendarUIState.endTime),
             calendarViewModel.getMinutes(calendarUIState.endTime),
             true
-        ).show()
+        ).apply {
+            setOnCancelListener {
+                calendarViewModel.toggleStartPicker(false)
+            }
+        }.show()
     }
 
     Dialog(onDismissRequest = { onDismiss() }) {
@@ -184,9 +192,13 @@ fun SetAppointmentDialog(
             modifier = Modifier.padding(16.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+
+                SnackbarHost(hostState = snackbarHostState)
+
                 Text("New Appointment", style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // Client Dropdown
                 ExposedDropdownMenuBox(
                     expanded = expanded,
                     onExpandedChange = { expanded = !expanded }
@@ -218,6 +230,7 @@ fun SetAppointmentDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // Time pickers
                 Button(
                     onClick = { calendarViewModel.toggleStartPicker(true) },
                     modifier = Modifier.fillMaxWidth()
@@ -234,8 +247,8 @@ fun SetAppointmentDialog(
                     Text("End Time: ${calendarUIState.endTime}")
                 }
 
+                // Exercises
                 Text("Select Exercises", style = MaterialTheme.typography.labelLarge)
-
                 Spacer(modifier = Modifier.height(4.dp))
 
                 LazyColumn(modifier = Modifier.heightIn(max = 150.dp)) {
@@ -271,15 +284,51 @@ fun SetAppointmentDialog(
                     }
                 }
 
-
                 Spacer(modifier = Modifier.height(12.dp))
 
+                // Actions
                 Row {
                     Button(onClick = onDismiss, modifier = Modifier.weight(1f)) {
                         Text("Cancel")
                     }
+
                     Spacer(modifier = Modifier.width(8.dp))
-                    Button(onClick = onConfirm, modifier = Modifier.weight(1f)) {
+
+                    Button(
+                        onClick = {
+                            val start = calendarViewModel.getHour(calendarUIState.startTime) * 60 +
+                                    calendarViewModel.getMinutes(calendarUIState.startTime)
+                            val end = calendarViewModel.getHour(calendarUIState.endTime) * 60 +
+                                    calendarViewModel.getMinutes(calendarUIState.endTime)
+
+                            when {
+                                calendarUIState.selectedClient == null -> {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Please select a client.")
+                                    }
+                                }
+                                ( calendarViewModel.beforeNow() ) -> {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Cannot set appointments in the past.")
+                                    }
+                                }
+                                start >= end -> {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Start time must be before end time.")
+                                    }
+                                }
+                                calendarUIState.exerciseList.isEmpty() -> {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Please select at least one exercise.")
+                                    }
+                                }
+                                else -> {
+                                    onConfirm()
+                                }
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text("Save")
                     }
                 }

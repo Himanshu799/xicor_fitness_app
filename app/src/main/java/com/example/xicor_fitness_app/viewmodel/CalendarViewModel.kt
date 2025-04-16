@@ -16,6 +16,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.example.xicor_fitness_app.repository.ClientRepository
 import kotlinx.coroutines.withContext
+import java.time.LocalDateTime
 
 
 data class CalendarUIState(
@@ -169,6 +170,18 @@ class CalendarViewModel(clientRepository: ClientRepository) : ViewModel() {
 
 
     fun beforeToday(): Boolean = _uiState.value.selectedDate.isBefore(LocalDate.now())
+    fun beforeNow(): Boolean {
+        return try {
+            val formatter = DateTimeFormatter.ofPattern("HH:mm")
+            val selectedTime = LocalTime.parse(_uiState.value.startTime, formatter)
+            val selectedDateTime = _uiState.value.selectedDate.atTime(selectedTime)
+            selectedDateTime.isBefore(LocalDateTime.now())
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
 
     fun dialogOn() = _uiState.update { it.copy(showDialog = true) }
     fun dialogOff() = _uiState.update { it.copy(showDialog = false) }
@@ -232,11 +245,21 @@ class CalendarViewModel(clientRepository: ClientRepository) : ViewModel() {
 
     fun removeAppointment(appointment: Appointment) {
         val currentDate = _uiState.value.selectedDate
-        val updatedAppointments = getAppointments().filter { it != appointment }
-        _uiState.update {
-            it.copy(appointments = it.appointments.toMutableMap().apply {
-                put(currentDate, updatedAppointments)
-            })
+        val client = _uiState.value.clientList.find { it.name == appointment.client }
+
+        if (client != null) {
+            val updatedAppointments = client.appointments.filter { it != appointment }
+            val updatedClient = client.copy(appointments = updatedAppointments)
+
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    repository.updateClient(updatedClient)
+                    loadAppointmentsForDate(currentDate)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
         }
     }
+
 }
