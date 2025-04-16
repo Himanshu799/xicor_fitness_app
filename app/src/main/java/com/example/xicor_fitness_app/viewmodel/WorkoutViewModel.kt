@@ -39,4 +39,8 @@ class WorkoutViewModel(private val repository: WorkoutRepository) : ViewModel() 
         return repository.getSessionsForClient(clientId)
     }
 
+    // ✅ Corrected this line to use the right variable name (repository)
+    suspend fun getCompletedExerciseNames(clientId: Int): List<String> {
+        return repository.getCompletedExerciseNames(clientId)
+    }
 }

@@ -45,7 +45,8 @@ fun ExerciseWorkoutScreen(
     navController: NavHostController,
     clientName: String,         // Add this
     startTime: String,          // Add this
-    endTime: String
+    endTime: String,
+    allExercises: List<String>
 ) {
     val formattedName = exerciseName.replace("+", " ")
     var exerciseInfo by remember { mutableStateOf<ExerciseInfo?>(null) }
@@ -204,13 +205,12 @@ fun ExerciseWorkoutScreen(
                                     }
 
                                     isCompleted -> {
-                                        val encodedExercises = java.net.URLEncoder.encode(formattedName, "UTF-8")
+                                        val encodedExercises = java.net.URLEncoder.encode(allExercises.joinToString(","), "UTF-8")
+
 
                                         LaunchedEffect(Unit) {
                                             delay(5000)
-                                            navController.navigate(
-                                                "scheduleInfo/${clientName}/${startTime}/${endTime}/$encodedExercises/$clientId"
-                                            )
+                                            navController.popBackStack()
                                         }
                                         Button(
                                             onClick = { /* no-op */ },

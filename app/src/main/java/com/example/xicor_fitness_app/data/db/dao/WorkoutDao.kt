@@ -11,6 +11,8 @@ interface WorkoutDao {
     fun getSessionsForClient(clientId: Int): Flow<List<WorkoutSession>>
 
 
+    @Query("SELECT exerciseName FROM workout_sessions WHERE clientId = :clientId AND exerciseDoneTrue = 1")
+    suspend fun getCompletedExerciseNames(clientId: Int): List<String>
 
 
     @Insert
