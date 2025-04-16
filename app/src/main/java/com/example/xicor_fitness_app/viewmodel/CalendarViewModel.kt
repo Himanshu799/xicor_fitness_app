@@ -122,7 +122,7 @@ class CalendarViewModel(
 
                 client.newCall(request).execute().use { response ->
                     if (response.isSuccessful) {
-                        val responseBodyStr = response.body()?.string() ?: return@use
+                        val responseBodyStr = response.body?.string() ?: return@use
                         val json = JSONObject(responseBodyStr)
 
                         if (json.optBoolean("success", false)) {
