@@ -20,6 +20,19 @@ import androidx.compose.foundation.clickable
 import androidx.navigation.NavHostController
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import android.util.Log
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
+
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import com.example.xicor_fitness_app.data.db.AppDatabase
+import com.example.xicor_fitness_app.repository.WorkoutRepository
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModelFactory
+
+
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -32,10 +45,40 @@ fun ScheduleHomeScreen(
     val appointmentsForDate = calendarViewModel.getAppointments()
     val clientList by clientViewModel.clients.collectAsState()
 
+    val context = LocalContext.current.applicationContext
+    val workoutDao = AppDatabase.getDatabase(context).workoutDao()
+    val workoutRepository = WorkoutRepository(workoutDao)
+    val workoutViewModel: WorkoutViewModel = viewModel(
+        factory = WorkoutViewModelFactory(workoutRepository)
+    )
+
+    val scope = rememberCoroutineScope()
+
 
     // Sync client list into ViewModel
     LaunchedEffect(clientList) {
         calendarViewModel.updateClientList(clientList)
+
+        clientList.forEach { client ->
+            Log.d("ClientLogger", "👤 Client ID: ${client.id}, Name: ${client.name}")
+
+            // Launch coroutine to fetch workout sessions
+            scope.launch {
+                val sessions = workoutViewModel.sessions.value
+                    .filter { it.clientId == client.id }
+
+                if (sessions.isEmpty()) {
+                    Log.d("ClientLogger", "📭 No workouts found for ${client.name}")
+                } else {
+                    sessions.forEach { session ->
+                        Log.d(
+                            "WorkoutLogger",
+                            "💪 Workout for ${client.name}: ${session.exerciseName} for ${session.durationInSeconds}s on ${session.date}"
+                        )
+                    }
+                }
+            }
+        }
     }
 
     Column(
@@ -62,6 +105,8 @@ fun ScheduleHomeScreen(
             } else {
                 LazyColumn {
                     items(appointmentsForDate) { appointment ->
+                        val matchingClient = clientList.find { it.name == appointment.client }
+                        val clientId = matchingClient?.id ?: -1
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -69,7 +114,7 @@ fun ScheduleHomeScreen(
                                 .clickable {
                                     val exString = URLEncoder.encode(appointment.exercises.joinToString(","), StandardCharsets.UTF_8.name())
                                     navController.navigate(
-                                        "scheduleInfo/${appointment.client}/${appointment.startTime}/${appointment.endTime}/$exString"
+                                        "scheduleInfo/${appointment.client}/${appointment.startTime}/${appointment.endTime}/$exString/$clientId"
                                     )
 
                                 },

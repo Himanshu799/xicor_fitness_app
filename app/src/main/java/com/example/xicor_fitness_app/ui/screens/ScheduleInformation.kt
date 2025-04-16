@@ -15,6 +15,7 @@ fun ScheduleInformation(
     startTime: String,
     endTime: String,
     exercises: List<String>,
+    clientId: Int,
     navController: NavHostController
 ) {
 
@@ -39,7 +40,7 @@ fun ScheduleInformation(
             exercises.forEach { exercise ->
                 val encodedExercise = URLEncoder.encode(exercise, StandardCharsets.UTF_8.name())
                 OutlinedButton(
-                    onClick = { navController.navigate("exerciseDetail/$encodedExercise") },
+                    onClick = { navController.navigate("exerciseDetail/$encodedExercise/$clientId") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)

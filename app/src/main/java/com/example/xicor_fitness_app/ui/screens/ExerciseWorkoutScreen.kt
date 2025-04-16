@@ -1,5 +1,6 @@
 package com.example.xicor_fitness_app.ui.screens
 
+//package com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,6 +13,13 @@ import kotlinx.coroutines.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import android.util.Log
+
+import java.text.SimpleDateFormat
+import java.util.*
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
+import com.example.xicor_fitness_app.data.db.entities.WorkoutSession
+
 
 data class ExerciseInfo(
     val gifUrl: String,
@@ -24,14 +32,18 @@ data class ExerciseInfo(
 )
 
 @Composable
-fun ExerciseWorkoutScreen(exerciseName: String) {
+fun ExerciseWorkoutScreen(
+    exerciseName: String,
+    clientId: Int,
+    workoutViewModel: WorkoutViewModel
+) {
     val formattedName = exerciseName.replace("+", " ")
     var exerciseInfo by remember { mutableStateOf<ExerciseInfo?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     // Timer states
-    var seconds by remember { mutableStateOf(0) }
+    var durationInSeconds by remember { mutableStateOf(0) }
     var timerRunning by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
 
@@ -96,7 +108,7 @@ fun ExerciseWorkoutScreen(exerciseName: String) {
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = formatTime(seconds),
+                            text = formatTime(durationInSeconds),
                             style = MaterialTheme.typography.headlineSmall
                         )
                         Spacer(modifier = Modifier.height(12.dp))
@@ -109,7 +121,7 @@ fun ExerciseWorkoutScreen(exerciseName: String) {
                                         job = CoroutineScope(Dispatchers.Main).launch {
                                             while (isActive) {
                                                 delay(1000)
-                                                seconds++
+                                                durationInSeconds++
                                             }
                                         }
                                     }
@@ -124,6 +136,20 @@ fun ExerciseWorkoutScreen(exerciseName: String) {
                                 onClick = {
                                     timerRunning = false
                                     job?.cancel()
+
+                                    // Format current date
+                                    val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                                    val currentDate = dateFormat.format(Date())
+
+                                    // Create and insert WorkoutSession
+                                    val session = WorkoutSession(
+                                        clientId = clientId,
+                                        exerciseName = formattedName,
+                                        durationInSeconds = durationInSeconds,
+                                        date = currentDate
+                                    )
+                                    Log.d("WorkoutLogger", " Stored session for clientId: $clientId | Exercise: $formattedName | Duration: ${durationInSeconds}s | Date: $currentDate")
+                                    workoutViewModel.addSession(session)
                                 },
                                 enabled = timerRunning,
                                 modifier = Modifier.padding(end = 8.dp)

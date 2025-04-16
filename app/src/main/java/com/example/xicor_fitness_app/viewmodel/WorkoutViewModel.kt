@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
 
 class WorkoutViewModel(private val repository: WorkoutRepository) : ViewModel() {
 
@@ -33,4 +34,9 @@ class WorkoutViewModel(private val repository: WorkoutRepository) : ViewModel() 
     fun deleteSession(session: WorkoutSession) = viewModelScope.launch {
         repository.deleteSession(session)
     }
+
+    fun getSessionsForClient(clientId: Int): Flow<List<WorkoutSession>> {
+        return repository.getSessionsForClient(clientId)
+    }
+
 }

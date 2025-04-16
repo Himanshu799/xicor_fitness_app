@@ -66,6 +66,9 @@ fun ClientListScreen(viewModel: ClientViewModel , navController: NavHostControll
                         onDelete = { viewModel.deleteClient(client) },
                         onClick = {
                             navController.navigate("clientDetails/${client.id}")
+                        },
+                        onAllInfoClick = {
+                            navController.navigate("fetchAllInfo/${client.id}")
                         }
                     )
                 }

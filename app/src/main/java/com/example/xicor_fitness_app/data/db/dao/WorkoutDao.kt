@@ -10,6 +10,9 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout_sessions WHERE clientId = :clientId")
     fun getSessionsForClient(clientId: Int): Flow<List<WorkoutSession>>
 
+
+
+
     @Insert
     suspend fun insertSession(session: WorkoutSession): Long
 

@@ -17,8 +17,15 @@ import com.example.xicor_fitness_app.ui.screens.ClientDetailScreen
 import com.example.xicor_fitness_app.ui.screens.EditClientScreen
 import com.example.xicor_fitness_app.ui.screens.ScheduleInformation
 import com.example.xicor_fitness_app.ui.screens.ExerciseWorkoutScreen
+import com.example.xicor_fitness_app.ui.screens.FetchAllInfoScreen
 import android.app.Application
 import androidx.compose.ui.platform.LocalContext
+import com.example.xicor_fitness_app.data.db.AppDatabase
+import com.example.xicor_fitness_app.repository.ClientRepository
+import com.example.xicor_fitness_app.viewmodel.ClientViewModelFactory
+import com.example.xicor_fitness_app.repository.WorkoutRepository
+import com.example.xicor_fitness_app.viewmodel.WorkoutViewModelFactory
+
 
 import com.example.xicor_fitness_app.ui.screens.CalendarScreen
 import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
@@ -74,35 +81,70 @@ fun NavigationGraph(
         }
 
         composable(
-            route = "scheduleInfo/{clientName}/{startTime}/{endTime}/{exercises}",
+            route = "scheduleInfo/{clientName}/{startTime}/{endTime}/{exercises}/{clientId}",
             arguments = listOf(
                 navArgument("clientName") { type = NavType.StringType },
                 navArgument("startTime") { type = NavType.StringType },
                 navArgument("endTime") { type = NavType.StringType },
-                navArgument("exercises") { type = NavType.StringType }
+                navArgument("exercises") { type = NavType.StringType },
+                navArgument("clientId") { type = NavType.IntType }
             )
         ) { backStackEntry ->
             val clientName = backStackEntry.arguments?.getString("clientName") ?: ""
             val startTime = backStackEntry.arguments?.getString("startTime") ?: ""
             val endTime = backStackEntry.arguments?.getString("endTime") ?: ""
             val exercises = URLDecoder.decode(backStackEntry.arguments?.getString("exercises") ?: "", "UTF-8").split(",")
+            val clientId = backStackEntry.arguments?.getInt("clientId") ?: -1
 
             ScheduleInformation(
                 clientName = clientName,
                 startTime = startTime,
                 endTime = endTime,
                 exercises = exercises,
+                clientId = clientId,
                 navController = navController
             )
         }
 
         composable(
-            route = "exerciseDetail/{exercise}",
-            arguments = listOf(navArgument("exercise") { type = NavType.StringType })
+            route = "exerciseDetail/{exercise}/{clientId}",
+            arguments = listOf(
+                navArgument("exercise") { type = NavType.StringType },
+                navArgument("clientId") { type = NavType.IntType }
+            )
         ) { backStackEntry ->
             val exercise = backStackEntry.arguments?.getString("exercise") ?: ""
-            ExerciseWorkoutScreen(exerciseName = exercise)
+            val clientId = backStackEntry.arguments?.getInt("clientId") ?: -1
+
+            ExerciseWorkoutScreen(
+                exerciseName = exercise,
+                clientId = clientId,
+                workoutViewModel = workoutViewModel
+            )
         }
+
+        composable("fetchAllInfo/{clientId}") { backStackEntry ->
+            val clientId = backStackEntry.arguments?.getString("clientId")?.toIntOrNull() ?: return@composable
+
+            val context = LocalContext.current
+            val clientDao = AppDatabase.getDatabase(context).clientDao()
+            val workoutDao = AppDatabase.getDatabase(context).workoutDao()
+
+            val clientRepository = ClientRepository(clientDao)
+            val workoutRepository = WorkoutRepository(workoutDao)
+
+            val clientViewModel: ClientViewModel = viewModel(factory = ClientViewModelFactory(clientRepository))
+            val workoutViewModel: WorkoutViewModel = viewModel(factory = WorkoutViewModelFactory(workoutRepository))
+
+            FetchAllInfoScreen(
+                clientId = clientId,
+                clientViewModel = clientViewModel,
+                workoutViewModel = workoutViewModel
+            )
+        }
+
+
+
 
 
 
