@@ -1,29 +1,121 @@
 package com.example.xicor_fitness_app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import coil.compose.rememberAsyncImagePainter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONArray
+
+data class ExerciseInfo(
+    val gifUrl: String,
+    val name: String,
+    val target: String,
+    val bodyPart: String,
+    val equipment: String,
+    val difficulty: String,
+    val instructions: String
+)
 
 @Composable
 fun ExerciseWorkoutScreen(exerciseName: String) {
+    val formattedName = exerciseName.replace("+", " ")
+    var exerciseInfo by remember { mutableStateOf<ExerciseInfo?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(formattedName) {
+        isLoading = true
+        errorMessage = null
+        try {
+            exerciseInfo = fetchExerciseDetails(formattedName)
+        } catch (e: Exception) {
+            errorMessage = "Failed to load exercise info: ${e.localizedMessage}"
+        } finally {
+            isLoading = false
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(20.dp)
     ) {
         Text("Exercise Info", style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(12.dp))
 
-        Text("Exercise: $exerciseName", style = MaterialTheme.typography.titleMedium)
+        Text("Exercise: $formattedName", style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Placeholder info (You can later pull real data from an API or local DB)
-        Spacer(modifier = Modifier.height(16.dp))
-        Text("Description:", style = MaterialTheme.typography.titleSmall)
-        Text(
-            "This is a sample description of the exercise \"$exerciseName\". You can later replace this with real details like muscles involved, reps, form tips, etc.",
-            style = MaterialTheme.typography.bodyMedium
-        )
+        when {
+            isLoading -> CircularProgressIndicator()
+            errorMessage != null -> Text(errorMessage ?: "Unknown error", color = MaterialTheme.colorScheme.error)
+            exerciseInfo != null -> {
+                LazyColumn {
+                    item {
+                        Image(
+                            painter = rememberAsyncImagePainter(exerciseInfo!!.gifUrl),
+                            contentDescription = "Exercise GIF",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(250.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text("Name: ${exerciseInfo!!.name}", style = MaterialTheme.typography.titleMedium)
+                        Text("Target Muscle: ${exerciseInfo!!.target}")
+                        Text("Body Part: ${exerciseInfo!!.bodyPart}")
+                        Text("Equipment: ${exerciseInfo!!.equipment}")
+                        Text("Difficulty: ${exerciseInfo!!.difficulty}")
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Instructions:", style = MaterialTheme.typography.titleSmall)
+                        Text(exerciseInfo!!.instructions)
+                    }
+                }
+            }
+            else -> Text("No info found for this exercise.")
+        }
     }
+}
+
+suspend fun fetchExerciseDetails(name: String): ExerciseInfo = withContext(Dispatchers.IO) {
+    val client = OkHttpClient()
+
+    val request = Request.Builder()
+        .url("https://exercisedb.p.rapidapi.com/exercises/name/${name.lowercase()}")
+        .get()
+        .addHeader("x-rapidapi-key", "18adb9af7bmsh83f0bbced42febep1cb226jsnb36856c6d4ef")
+        .addHeader("x-rapidapi-host", "exercisedb.p.rapidapi.com")
+        .build()
+
+    val response = client.newCall(request).execute()
+
+    if (!response.isSuccessful) {
+        if (response.code == 404) throw Exception("No official info found for \"$name\". Try a simpler name.")
+        else throw Exception("HTTP ${response.code} - ${response.message}")
+    }
+
+    val responseBody = response.body?.string() ?: throw Exception("Empty response body")
+    val jsonArray = JSONArray(responseBody)
+
+    if (jsonArray.length() == 0) throw Exception("No exercise data found")
+
+    val json = jsonArray.getJSONObject(0)
+
+    return@withContext ExerciseInfo(
+        gifUrl = json.getString("gifUrl"),
+        name = json.getString("name"),
+        target = json.getString("target"),
+        bodyPart = json.getString("bodyPart"),
+        equipment = json.getString("equipment"),
+        difficulty = json.optString("difficulty"),
+        instructions = json.optString("instructions")
+    )
 }
