@@ -7,31 +7,57 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.xicor_fitness_app.data.db.entities.Client
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Icon
 
 @Composable
 fun ClientCard(client: Client, onDelete: () -> Unit, onClick: () -> Unit, onAllInfoClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(vertical = 4.dp)
             .clickable { onClick() },
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(text = client.name, style = MaterialTheme.typography.titleMedium)
+            Text(text = "Age: ${client.age}", style = MaterialTheme.typography.bodyMedium)
 
-            Text("Name: ${client.name}", style = MaterialTheme.typography.titleMedium)
-            Text("Age: ${client.age}")
-            Text("Joined: ${client.dateJoined}")
+            Spacer(modifier = Modifier.height(8.dp))
 
-            Spacer(Modifier.height(8.dp))
+            // Goal as a pill-shaped badge
+            AssistChip(
+                onClick = {},
+                label = {
+                    Text(client.goal)
+                },
+                modifier = Modifier.padding(vertical = 4.dp)
+            )
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onAllInfoClick) {
-                    Text("All Data Of Client")
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Icons row (info, edit, delete)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                IconButton(onClick = onAllInfoClick) {
+                    Icon(Icons.Default.Info, contentDescription = "Client Info")
                 }
-
-                TextButton(onClick = onDelete) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                IconButton(onClick = onClick) {
+                    Icon(Icons.Default.Edit, contentDescription = "Edit Client")
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = "Delete Client",
+                        tint = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         }

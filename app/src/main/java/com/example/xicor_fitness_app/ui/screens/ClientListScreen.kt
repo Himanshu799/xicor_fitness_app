@@ -24,6 +24,11 @@ import androidx.navigation.NavHostController
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+
+
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
@@ -40,63 +45,76 @@ import com.example.xicor_fitness_app.data.db.converters.feetInchesToCm
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Calendar
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 
 @Composable
-fun ClientListScreen(viewModel: ClientViewModel , navController: NavHostController) {
+fun ClientListScreen(viewModel: ClientViewModel, navController: NavHostController) {
     val clientList by viewModel.clients.collectAsState()
     var showDialog by remember { mutableStateOf(false) }
 
-    Column(
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(bottom = 100.dp)
     ) {
-        Text(
-            text = "Client List",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
 
-        Button(
-            onClick = { showDialog = true },
-            modifier = Modifier.padding(vertical = 12.dp)
-        ) {
-            Text("Add Client +")
+        // Header spans both columns
+        item(span = { GridItemSpan(2) }) {
+            Text(
+                text = "Client List",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
+
+        // Add button spans both columns
+        item(span = { GridItemSpan(2) }) {
+            Button(
+                onClick = { showDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Add Client +")
+            }
         }
 
         if (clientList.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No clients found.")
+            item(span = { GridItemSpan(2) }) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text("No clients found.")
+                }
             }
         } else {
-            LazyColumn {
-                items(clientList) { client ->
-                    ClientCard(
-                        client = client,
-                        onDelete = { viewModel.deleteClient(client) },
-                        onClick = {
-                            navController.navigate("clientDetails/${client.id}")
-                        },
-                        onAllInfoClick = {
-                            navController.navigate("fetchAllInfo/${client.id}")
-                        }
-                    )
-                }
+            items(clientList) { client ->
+                ClientCard(
+                    client = client,
+                    onDelete = { viewModel.deleteClient(client) },
+                    onClick = {
+                        navController.navigate("clientDetails/${client.id}")
+                    },
+                    onAllInfoClick = {
+                        navController.navigate("fetchAllInfo/${client.id}")
+                    }
+                )
             }
-
-        }
-
-        if (showDialog) {
-            AddClientDialog(
-                onDismiss = { showDialog = false },
-                onSave = { client ->
-                    viewModel.addClient(client)
-                    showDialog = false
-                }
-            )
         }
     }
+
+    // Show dialog outside scrollable layout
+    if (showDialog) {
+        AddClientDialog(
+            onDismiss = { showDialog = false },
+            onSave = { client ->
+                viewModel.addClient(client)
+                showDialog = false
+            }
+        )
+    }
 }
+
 
 @Composable
 fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
@@ -140,12 +158,6 @@ fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
     fun isValid(): Boolean {
         return name.isNotBlank() && goal.isNotBlank()
     }
-
-
-
-
-
-
 
     var errors by remember {
         mutableStateOf<MutableMap<String, String?>>(

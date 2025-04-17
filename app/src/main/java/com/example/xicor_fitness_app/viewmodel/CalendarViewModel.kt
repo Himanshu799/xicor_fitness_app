@@ -61,7 +61,7 @@ class CalendarViewModel(clientRepository: ClientRepository) : ViewModel() {
                 val request = Request.Builder()
                     .url("https://exercisedb.p.rapidapi.com/exercises?limit=5")
                     .get()
-                    .addHeader("x-rapidapi-key", "18adb9af7bmsh83f0bbced42febep1cb226jsnb36856c6d4ef")
+                    .addHeader("x-rapidapi-key", "7086f3dd30msh219160b6495f253p1ae983jsnd6ae27767502")
                     .addHeader("x-rapidapi-host", "exercisedb.p.rapidapi.com")
                     .build()
 
