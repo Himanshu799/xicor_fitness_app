@@ -30,6 +30,8 @@ import com.example.xicor_fitness_app.utils.vibrate
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 
 data class ExerciseInfo(
     val gifUrl: String,
@@ -65,6 +67,16 @@ fun ExerciseWorkoutScreen(
     var isCompleted by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
+    val completedSessions by workoutViewModel.sessions.collectAsState()
+    LaunchedEffect(Unit) {
+        workoutViewModel.loadSessions(clientId)
+    }
+
+    val matchingSession = completedSessions.find { it.exerciseName == formattedName }
+    val isPreviouslyCompleted = matchingSession?.exerciseDoneTrue == true
+    val completedDuration = matchingSession?.durationInSeconds ?: 0
+
 
 
 
@@ -131,54 +143,72 @@ fun ExerciseWorkoutScreen(
             isLoading -> CircularProgressIndicator()
             errorMessage != null -> Text(errorMessage ?: "Unknown error", color = MaterialTheme.colorScheme.error)
             exerciseInfo != null -> {
-                LazyColumn {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                     item {
-                        Image(
-                            painter = rememberAsyncImagePainter(exerciseInfo!!.gifUrl),
-                            contentDescription = "Exercise GIF",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(250.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text("Name: ${exerciseInfo!!.name}", style = MaterialTheme.typography.titleMedium)
-                        Text("Target Muscle: ${exerciseInfo!!.target}")
-                        Text("Body Part: ${exerciseInfo!!.bodyPart}")
-                        Text("Equipment: ${exerciseInfo!!.equipment}")
-                        Text("Difficulty: ${exerciseInfo!!.difficulty}")
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text("Instructions:", style = MaterialTheme.typography.titleSmall)
-
-                        exerciseInfo!!.instructions.forEach { line ->
-                            Text(
-                                text = "• $line",
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(bottom = 6.dp)
-                            )
-                        }
-
-
-                        Divider()
-                        Spacer(modifier = Modifier.height(12.dp))
-
-
                         Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(4.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Image(
+                                    painter = rememberAsyncImagePainter(exerciseInfo!!.gifUrl),
+                                    contentDescription = "Exercise GIF",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(250.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Text("Exercise Details", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+
+                                Spacer(modifier = Modifier.height(8.dp))
+                                DetailRow("Name", exerciseInfo!!.name)
+                                DetailRow("Target Muscle", exerciseInfo!!.target)
+                                DetailRow("Body Part", exerciseInfo!!.bodyPart)
+                                DetailRow("Equipment", exerciseInfo!!.equipment)
+
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text("Instructions", style = MaterialTheme.typography.titleSmall)
+
+                                Spacer(modifier = Modifier.height(4.dp))
+                                exerciseInfo!!.instructions.forEach { line ->
+                                    Text(
+                                        text = "• $line",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
                             elevation = CardDefaults.cardElevation(6.dp)
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .padding(20.dp),
+                                modifier = Modifier.padding(20.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text("Workout Timer", style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    "Workout Time",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = formatTime(durationInSeconds),
+                                    text = formatTime(if (isPreviouslyCompleted) completedDuration else durationInSeconds),
                                     style = MaterialTheme.typography.displaySmall,
                                     modifier = Modifier.fillMaxWidth(),
                                     maxLines = 1,
@@ -187,91 +217,108 @@ fun ExerciseWorkoutScreen(
 
                                 Spacer(modifier = Modifier.height(24.dp))
 
-                                when {
-                                    !timerRunning && !isCompleted -> {
-                                        Button(
-                                            onClick = {
-                                                timerRunning = true
-                                                job = scope.launch {
-                                                    while (isActive) {
-                                                        delay(1000)
-                                                        durationInSeconds++
+                                if (isPreviouslyCompleted) {
+                                    Button(
+                                        onClick = { /* no-op */ },
+                                        enabled = false,
+                                        colors = ButtonDefaults.buttonColors(
+                                            disabledContainerColor = Color(0xFF00C853),
+                                            disabledContentColor = Color.White
+                                        )
+                                    ) {
+                                        Text("Done Exercise")
+                                    }
+                                } else {
+
+                                    when {
+                                        !timerRunning && !isCompleted -> {
+                                            Button(
+                                                onClick = {
+                                                    timerRunning = true
+                                                    job = scope.launch {
+                                                        while (isActive) {
+                                                            delay(1000)
+                                                            durationInSeconds++
+                                                        }
                                                     }
-                                                }
-                                            },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.primary, // blue/purple-ish
-                                                contentColor = MaterialTheme.colorScheme.onPrimary // usually white
-                                            )
-                                        ) {
-                                            Text("Start")
-                                        }
-                                    }
-
-                                    timerRunning && !isCompleted -> {
-                                        Button(
-                                            onClick = {
-                                                timerRunning = false
-                                                job?.cancel()
-                                                job = null
-                                                isCompleted = true
-
-
-                                                val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                                                val currentDate = dateFormat.format(Date())
-
-                                                val session = WorkoutSession(
-                                                    clientId = clientId,
-                                                    exerciseName = formattedName,
-                                                    durationInSeconds = durationInSeconds,
-                                                    date = currentDate,
-                                                    exerciseDoneTrue = true
+                                                },
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = MaterialTheme.colorScheme.primary,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                                 )
-
-                                                Log.d("WorkoutLogger", "Stored session for clientId: $clientId | Exercise: $formattedName | Duration: ${durationInSeconds}s | Date: $currentDate")
-                                                workoutViewModel.addSession(session)
-
-                                                notifyWorkoutFinished(context = context, exerciseName = formattedName, durationInSeconds = durationInSeconds)
-                                                vibrate(context)
-                                            },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFFD32F2F), // Vibrant Orange
-                                                contentColor = Color.White
-                                            )
-
-                                        ) {
-                                            Text("Stop")
+                                            ) {
+                                                Text("Start")
+                                            }
                                         }
-                                    }
 
-                                    isCompleted -> {
-                                        val encodedExercises = java.net.URLEncoder.encode(allExercises.joinToString(","), "UTF-8")
+                                        timerRunning && !isCompleted -> {
+                                            Button(
+                                                onClick = {
+                                                    timerRunning = false
+                                                    job?.cancel()
+                                                    job = null
+                                                    isCompleted = true
 
+                                                    val dateFormat = SimpleDateFormat(
+                                                        "yyyy-MM-dd",
+                                                        Locale.getDefault()
+                                                    )
+                                                    val currentDate = dateFormat.format(Date())
 
-                                        LaunchedEffect(Unit) {
-                                            delay(5000)
-                                            navController.popBackStack()
+                                                    val session = WorkoutSession(
+                                                        clientId = clientId,
+                                                        exerciseName = formattedName,
+                                                        durationInSeconds = durationInSeconds,
+                                                        date = currentDate,
+                                                        exerciseDoneTrue = true
+                                                    )
+
+                                                    Log.d(
+                                                        "WorkoutLogger",
+                                                        "Stored session: $session"
+                                                    )
+                                                    workoutViewModel.addSession(session)
+                                                    notifyWorkoutFinished(
+                                                        context,
+                                                        formattedName,
+                                                        durationInSeconds
+                                                    )
+                                                    vibrate(context)
+                                                },
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = Color(0xFFD32F2F),
+                                                    contentColor = Color.White
+                                                )
+                                            ) {
+                                                Text("Stop")
+                                            }
                                         }
-                                        Button(
-                                            onClick = { /* no-op */ },
-                                            enabled = false,
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFF00C853), // bright green
-                                                contentColor = Color.White,
-                                                disabledContainerColor = Color(0xFF00C853),
-                                                disabledContentColor = Color.White
-                                            )
 
-                                        ) {
-                                            Text("Done Exercise")
+
+                                        isCompleted -> {
+                                            LaunchedEffect(Unit) {
+                                                delay(5000)
+                                                navController.popBackStack()
+                                            }
+
+                                            Button(
+                                                onClick = { /* no-op */ },
+                                                enabled = false,
+                                                colors = ButtonDefaults.buttonColors(
+                                                    disabledContainerColor = Color(0xFF00C853),
+                                                    disabledContentColor = Color.White
+                                                )
+                                            ) {
+                                                Text("Done Exercise")
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-
                     }
                 }
+
             }
             else -> Text("No info found for this exercise.")
         }
@@ -321,4 +368,18 @@ suspend fun fetchExerciseDetails(name: String): ExerciseInfo = withContext(Dispa
             List(array.length()) { index -> array.getString(index) }
         } ?: emptyList()
     )
+}
+
+
+@Composable
+fun DetailRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(text = "$label:", style = MaterialTheme.typography.bodyMedium)
+        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+    }
 }

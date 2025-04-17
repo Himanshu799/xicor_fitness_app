@@ -213,63 +213,78 @@ fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Add New Client") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") })
-                OutlinedTextField(value = age, onValueChange = { age = it }, label = { Text("Age") })
-                OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text("Goal") })
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp), // Set scrollable height
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item { OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }) }
+                item { OutlinedTextField(value = age, onValueChange = { age = it }, label = { Text("Age") }) }
+                item { OutlinedTextField(value = goal, onValueChange = { goal = it }, label = { Text("Goal") }) }
 
                 if (useMetric) {
-                    OutlinedTextField(
-                        value = heightCm,
-                        onValueChange = { heightCm = it },
-                        label = { Text("Height (cm)") }
-                    )
-                    OutlinedTextField(
-                        value = weight,
-                        onValueChange = { weight = it },
-                        label = { Text("Weight (kg)") }
-                    )
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
                         OutlinedTextField(
-                            value = heightFeet,
-                            onValueChange = { heightFeet = it },
-                            label = { Text("Height (ft)") },
-                            modifier = Modifier.weight(1f)
-                        )
-                        OutlinedTextField(
-                            value = heightInches,
-                            onValueChange = { heightInches = it },
-                            label = { Text("Height (in)") },
-                            modifier = Modifier.weight(1f)
+                            value = heightCm,
+                            onValueChange = { heightCm = it },
+                            label = { Text("Height (cm)") }
                         )
                     }
-                    OutlinedTextField(
-                        value = weight,
-                        onValueChange = { weight = it },
-                        label = { Text("Weight (lbs)") }
-                    )
-                }
-
-                OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone") })
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") })
-                OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text("Address") })
-
-                OutlinedTextField(
-                    value = dateJoinedLocal?.format(dateFormatter) ?: "",
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Date Joined") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { datePickerDialog.show() },
-                    enabled = false,
-                    trailingIcon = {
-                        IconButton(onClick = { datePickerDialog.show() }) {
-                            Icon(Icons.Default.DateRange, contentDescription = "Pick date")
+                    item {
+                        OutlinedTextField(
+                            value = weight,
+                            onValueChange = { weight = it },
+                            label = { Text("Weight (kg)") }
+                        )
+                    }
+                } else {
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = heightFeet,
+                                onValueChange = { heightFeet = it },
+                                label = { Text("Height (ft)") },
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = heightInches,
+                                onValueChange = { heightInches = it },
+                                label = { Text("Height (in)") },
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
-                )
+                    item {
+                        OutlinedTextField(
+                            value = weight,
+                            onValueChange = { weight = it },
+                            label = { Text("Weight (lbs)") }
+                        )
+                    }
+                }
+
+                item { OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone") }) }
+                item { OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email") }) }
+                item { OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text("Address") }) }
+
+                item {
+                    OutlinedTextField(
+                        value = dateJoinedLocal?.format(dateFormatter) ?: "",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Date Joined") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { datePickerDialog.show() },
+                        enabled = false,
+                        trailingIcon = {
+                            IconButton(onClick = { datePickerDialog.show() }) {
+                                Icon(Icons.Default.DateRange, contentDescription = "Pick date")
+                            }
+                        }
+                    )
+                }
             }
         },
         confirmButton = {
@@ -316,6 +331,7 @@ fun AddClientDialog(onDismiss: () -> Unit, onSave: (Client) -> Unit) {
             }
         }
     )
+
 }
 
 @Composable

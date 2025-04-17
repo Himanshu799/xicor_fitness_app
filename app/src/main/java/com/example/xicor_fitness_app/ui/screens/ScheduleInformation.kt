@@ -78,16 +78,28 @@ fun ScheduleInformation(
 
 
         item {
-            Text("Client: $clientName", style = MaterialTheme.typography.titleMedium)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Client Information",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    InfoRow(label = "Client", value = clientName)
+                    InfoRow(label = "Start Time", value = startTime)
+                    InfoRow(label = "End Time", value = endTime)
+                }
+            }
         }
 
-        item {
-            Text("Start Time: $startTime", style = MaterialTheme.typography.bodyLarge)
-        }
-
-        item {
-            Text("End Time: $endTime", style = MaterialTheme.typography.bodyLarge)
-        }
 
         item {
             Spacer(modifier = Modifier.height(16.dp))
@@ -123,5 +135,18 @@ fun ScheduleInformation(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(text = "$label:", style = MaterialTheme.typography.bodyMedium)
+        Text(text = value, style = MaterialTheme.typography.bodyLarge)
     }
 }
