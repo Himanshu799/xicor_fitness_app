@@ -337,7 +337,7 @@ suspend fun fetchExerciseDetails(name: String): ExerciseInfo = withContext(Dispa
     val request = Request.Builder()
         .url("https://exercisedb.p.rapidapi.com/exercises/name/${name.lowercase()}")
         .get()
-        .addHeader("x-rapidapi-key", "7086f3dd30msh219160b6495f253p1ae983jsnd6ae27767502")
+        .addHeader("x-rapidapi-key", "ce127f70f6mshd3f938de983940bp12234ejsn4d14b32a4544")
         .addHeader("x-rapidapi-host", "exercisedb.p.rapidapi.com")
         .build()
 
