@@ -1,5 +1,6 @@
 package com.example.xicor_fitness_app.notifications
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -14,6 +15,7 @@ import java.time.LocalDateTime
 import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
 import kotlinx.coroutines.flow.first
 import android.util.Log
+import androidx.annotation.RequiresPermission
 import com.example.xicor_fitness_app.R
 
 class AppointmentNotificationWorker(
@@ -26,18 +28,18 @@ class AppointmentNotificationWorker(
         ClientRepository(database.clientDao())
     }
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     override suspend fun doWork(): Result {
         val now = LocalDateTime.now()
         val oneHourLater = now.plusMinutes(60)
         val today = LocalDate.now()
 
-        // Load DataStore settings
         val settings = SettingsDataStore(applicationContext)
-        val notificationsEnabled = settings.notifications.first() // suspending
+        val notificationsEnabled = settings.notifications.first()
 
         if (!notificationsEnabled) {
-            Log.d("Worker", "⛔ Notifications are OFF, skipping notification...")
-            return Result.success() // Skip if notifications are off
+            Log.d("Worker", "Notifications are OFF, skipping notification...")
+            return Result.success()
         }
 
         val appointments = repository.getTodaysAppointments()

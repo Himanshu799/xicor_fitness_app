@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
 import com.example.xicor_fitness_app.utils.formatTime
 import com.example.xicor_fitness_app.utils.notifyWorkoutFinished
-import com.example.xicor_fitness_app.utils.vibrate
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -283,7 +282,6 @@ fun ExerciseWorkoutScreen(
                                                         formattedName,
                                                         durationInSeconds
                                                     )
-                                                    vibrate(context)
                                                 },
                                                 colors = ButtonDefaults.buttonColors(
                                                     containerColor = Color(0xFFD32F2F),
