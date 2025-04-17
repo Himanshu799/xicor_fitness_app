@@ -1,6 +1,5 @@
 package com.example.xicor_fitness_app.ui.screens
 
-//package com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
 
 
 import android.util.Log
@@ -25,9 +24,9 @@ import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
-import com.example.xicor_fitness_app.formatTime
-import com.example.xicor_fitness_app.notifyWorkoutFinished
-import com.example.xicor_fitness_app.vibrate
+import com.example.xicor_fitness_app.utils.formatTime
+import com.example.xicor_fitness_app.utils.notifyWorkoutFinished
+import com.example.xicor_fitness_app.utils.vibrate
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack

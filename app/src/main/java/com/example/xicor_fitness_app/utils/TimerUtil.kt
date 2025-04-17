@@ -1,4 +1,4 @@
-package com.example.xicor_fitness_app
+package com.example.xicor_fitness_app.utils
 
 import android.Manifest
 import android.app.NotificationChannel

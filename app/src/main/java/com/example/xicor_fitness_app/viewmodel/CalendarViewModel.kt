@@ -80,7 +80,7 @@ class CalendarViewModel(clientRepository: ClientRepository) : ViewModel() {
                     }
                 }
 
-                _uiState.update { it.copy(availableExercises = exerciseNames.shuffled().take(7)) }
+                _uiState.update { it.copy(availableExercises = exerciseNames.shuffled().take(5)) }
 
             } catch (e: Exception) {
                 e.printStackTrace()

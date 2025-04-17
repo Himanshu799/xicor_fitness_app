@@ -1,7 +1,6 @@
 package com.example.xicor_fitness_app
 
 
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,15 +18,15 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.xicor_fitness_app.ui.theme.XicorFitnessAppTheme
-
+import com.example.xicor_fitness_app.utils.scheduleAppointmentNotifications
 import com.example.xicor_fitness_app.viewmodel.ClientViewModel
-import android.app.Application
-import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.example.xicor_fitness_app.data.db.AppDatabase
 import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
+import com.example.xicor_fitness_app.navigation.BottomNavBar
+import com.example.xicor_fitness_app.navigation.BottomNavItem
 import com.example.xicor_fitness_app.repository.ClientRepository
 import com.example.xicor_fitness_app.viewmodel.ClientViewModelFactory
 import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
@@ -37,28 +36,7 @@ import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
 import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
 
 
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.*
-import androidx.navigation.compose.rememberNavController
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import com.example.xicor_fitness_app.ui.theme.XicorFitnessAppTheme
-import com.example.xicor_fitness_app.BottomNavBar
-import com.example.xicor_fitness_app.NavigationGraph
-import kotlinx.coroutines.flow.collectLatest
-import java.util.concurrent.TimeUnit
+import com.example.xicor_fitness_app.navigation.NavigationGraph
 
 
 class MainActivity : ComponentActivity() {
@@ -120,26 +98,5 @@ fun ClientFitnessApp(application: android.app.Application) {
     }
 }
 
-fun scheduleAppointmentNotifications(context: Context) {
-    val constraints = Constraints.Builder()
-        .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
-        .setRequiresBatteryNotLow(true)
-        .build()
 
-    val periodicWork = PeriodicWorkRequestBuilder<AppointmentNotificationWorker>(15, TimeUnit.MINUTES)
-        .setConstraints(constraints)
-        .build()
-
-    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-        "appointment_notification_worker",
-        ExistingPeriodicWorkPolicy.KEEP,
-        periodicWork
-    )
-
-    val immediateWork = OneTimeWorkRequestBuilder<AppointmentNotificationWorker>()
-        .setConstraints(constraints)
-        .build()
-
-    WorkManager.getInstance(context).enqueue(immediateWork)
-}
 

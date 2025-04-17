@@ -1,4 +1,4 @@
-package com.example.xicor_fitness_app
+package com.example.xicor_fitness_app.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,7 +18,6 @@ import com.example.xicor_fitness_app.ui.screens.EditClientScreen
 import com.example.xicor_fitness_app.ui.screens.ScheduleInformation
 import com.example.xicor_fitness_app.ui.screens.ExerciseWorkoutScreen
 import com.example.xicor_fitness_app.ui.screens.FetchAllInfoScreen
-import android.app.Application
 import androidx.compose.ui.platform.LocalContext
 import com.example.xicor_fitness_app.data.db.AppDatabase
 import com.example.xicor_fitness_app.repository.ClientRepository
@@ -30,7 +29,6 @@ import com.example.xicor_fitness_app.viewmodel.WorkoutViewModelFactory
 import com.example.xicor_fitness_app.viewmodel.CalendarViewModel
 
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
 import java.net.URLDecoder
 
 

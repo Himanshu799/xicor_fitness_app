@@ -1,10 +1,8 @@
-package com.example.xicor_fitness_app
+package com.example.xicor_fitness_app.notifications
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -13,6 +11,10 @@ import com.example.xicor_fitness_app.repository.ClientRepository
 import com.example.xicor_fitness_app.data.db.AppDatabase
 import java.time.LocalDate
 import java.time.LocalDateTime
+import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
+import kotlinx.coroutines.flow.first
+import android.util.Log
+import com.example.xicor_fitness_app.R
 
 class AppointmentNotificationWorker(
     appContext: Context,
@@ -28,6 +30,15 @@ class AppointmentNotificationWorker(
         val now = LocalDateTime.now()
         val oneHourLater = now.plusMinutes(60)
         val today = LocalDate.now()
+
+        // Load DataStore settings
+        val settings = SettingsDataStore(applicationContext)
+        val notificationsEnabled = settings.notifications.first() // suspending
+
+        if (!notificationsEnabled) {
+            Log.d("Worker", "⛔ Notifications are OFF, skipping notification...")
+            return Result.success() // Skip if notifications are off
+        }
 
         val appointments = repository.getTodaysAppointments()
 

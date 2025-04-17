@@ -17,6 +17,11 @@ import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import com.example.xicor_fitness_app.utils.scheduleAppointmentNotifications
+import androidx.work.WorkManager
+import android.util.Log
+
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,6 +91,12 @@ fun SettingsScreen() {
                         }
                         if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        // Start or cancel the notification worker
+                        if (enabled) {
+                            scheduleAppointmentNotifications(context) // ← Add this
+                        } else {
+                            WorkManager.getInstance(context).cancelUniqueWork("appointment_notification_worker") // ← Add this
                         }
                     }
                 )

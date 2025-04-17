@@ -1,4 +1,4 @@
-package com.example.xicor_fitness_app
+package com.example.xicor_fitness_app.navigation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
