@@ -145,7 +145,8 @@ fun NavigationGraph(
             FetchAllInfoScreen(
                 clientId = clientId,
                 clientViewModel = clientViewModel,
-                workoutViewModel = workoutViewModel
+                workoutViewModel = workoutViewModel,
+                navController = navController,
             )
         }
 

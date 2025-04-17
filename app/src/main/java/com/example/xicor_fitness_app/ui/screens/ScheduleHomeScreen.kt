@@ -56,7 +56,7 @@ fun ScheduleHomeScreen(
 
 
     // Sync client list into ViewModel
-    LaunchedEffect(clientList) {
+    LaunchedEffect(clientList, calendarUIState.selectedDate) {
         calendarViewModel.updateClientList(clientList)
 
         clientList.forEach { client ->
@@ -81,58 +81,65 @@ fun ScheduleHomeScreen(
         }
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Schedule Overview", style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(16.dp))
+        item {
+            Text("Schedule Overview", style = MaterialTheme.typography.titleLarge)
+        }
 
-        CalendarDatePickerTab(
-            selectedDate = calendarUIState.selectedDate,
-            onDateSelected = { calendarViewModel.onDateSelected(it) }
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
+        item {
+            CalendarDatePickerTab(
+                selectedDate = calendarUIState.selectedDate,
+                onDateSelected = { calendarViewModel.onDateSelected(it) }
+            )
+        }
 
         if (calendarUIState.dateSelected) {
-            Text("Appointments on ${calendarUIState.selectedDate}", style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
+            item {
+                Text("Appointments on ${calendarUIState.selectedDate}", style = MaterialTheme.typography.titleMedium)
+            }
 
             if (appointmentsForDate.isEmpty()) {
-                Text("No appointments found.", style = MaterialTheme.typography.bodyMedium)
+                item {
+                    Text("No appointments found.", style = MaterialTheme.typography.bodyMedium)
+                }
             } else {
-                LazyColumn {
-                    items(appointmentsForDate) { appointment ->
-                        val matchingClient = clientList.find { it.name == appointment.client }
-                        val clientId = matchingClient?.id ?: -1
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clickable {
-                                    val exString = URLEncoder.encode(appointment.exercises.joinToString(","), StandardCharsets.UTF_8.name())
-                                    navController.navigate(
-                                        "scheduleInfo/${appointment.client}/${appointment.startTime}/${appointment.endTime}/$exString/$clientId"
-                                    )
-
-                                },
-                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Text("Client: ${appointment.client}", style = MaterialTheme.typography.titleMedium)
-                                Text("Time: ${appointment.startTime} - ${appointment.endTime}")
-                                Text("Exercises: ${appointment.exercises.joinToString()}")
-                            }
+                items(appointmentsForDate) { appointment ->
+                    val matchingClient = clientList.find { it.name == appointment.client }
+                    val clientId = matchingClient?.id ?: -1
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                val exString = URLEncoder.encode(
+                                    appointment.exercises.joinToString(","),
+                                    StandardCharsets.UTF_8.name()
+                                )
+                                navController.navigate(
+                                    "scheduleInfo/${appointment.client}/${appointment.startTime}/${appointment.endTime}/$exString/$clientId"
+                                )
+                            },
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("Client: ${appointment.client}", style = MaterialTheme.typography.titleMedium)
+                            Text("Time: ${appointment.startTime} - ${appointment.endTime}")
+                            Text("Exercises: ${appointment.exercises.joinToString()}")
                         }
                     }
                 }
             }
         } else {
-            Text("Please select a date.", style = MaterialTheme.typography.titleMedium)
+            item {
+                Text("Please select a date.", style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

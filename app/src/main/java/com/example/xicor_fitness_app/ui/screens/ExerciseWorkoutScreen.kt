@@ -28,6 +28,9 @@ import androidx.navigation.NavHostController
 import com.example.xicor_fitness_app.formatTime
 import com.example.xicor_fitness_app.notifyWorkoutFinished
 import com.example.xicor_fitness_app.vibrate
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 
 data class ExerciseInfo(
     val gifUrl: String,
@@ -56,10 +59,13 @@ fun ExerciseWorkoutScreen(
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     // Timer states
-    var durationInSeconds by remember { mutableStateOf(0) }
-    var timerRunning by remember { mutableStateOf(false) }
+    var durationInSeconds by rememberSaveable { mutableStateOf(0) }
+    var timerRunning by rememberSaveable { mutableStateOf(false) }
+
     var job by remember { mutableStateOf<Job?>(null) }
+    var isCompleted by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
 
 
@@ -75,13 +81,48 @@ fun ExerciseWorkoutScreen(
         }
     }
 
+    LaunchedEffect(timerRunning, isCompleted) {
+        if (timerRunning && !isCompleted && job == null) {
+            job = scope.launch {
+                while (isActive) {
+                    delay(1000)
+                    durationInSeconds++
+                }
+            }
+        }
+    }
+
+
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(20.dp)
     ) {
-        Text("Exercise Info", style = MaterialTheme.typography.headlineSmall)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            IconButton(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Text(
+                text = "Exercise Info",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
         Spacer(modifier = Modifier.height(12.dp))
 
         Text("Exercise: $formattedName", style = MaterialTheme.typography.titleMedium)
@@ -122,8 +163,6 @@ fun ExerciseWorkoutScreen(
                         Divider()
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        var isCompleted by remember { mutableStateOf(false) }
-                        val scope = rememberCoroutineScope()
 
                         Card(
                             modifier = Modifier
@@ -175,7 +214,9 @@ fun ExerciseWorkoutScreen(
                                             onClick = {
                                                 timerRunning = false
                                                 job?.cancel()
+                                                job = null
                                                 isCompleted = true
+
 
                                                 val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                                                 val currentDate = dateFormat.format(Date())
@@ -235,7 +276,15 @@ fun ExerciseWorkoutScreen(
             }
             else -> Text("No info found for this exercise.")
         }
+
     }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            job?.cancel()
+        }
+    }
+
 }
 
 suspend fun fetchExerciseDetails(name: String): ExerciseInfo = withContext(Dispatchers.IO) {

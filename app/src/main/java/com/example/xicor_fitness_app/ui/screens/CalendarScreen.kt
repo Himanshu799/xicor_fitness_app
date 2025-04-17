@@ -191,148 +191,162 @@ fun SetAppointmentDialog(
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.padding(16.dp)
         ) {
-            Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                item {
+                    SnackbarHost(hostState = snackbarHostState)
+                }
 
-                SnackbarHost(hostState = snackbarHostState)
+                item {
+                    Text("New Appointment", style = MaterialTheme.typography.titleMedium)
+                }
 
-                Text("New Appointment", style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Client Dropdown
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = !expanded }
-                ) {
-                    OutlinedTextField(
-                        value = calendarUIState.selectedClient?.name ?: "Select Client",
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Client") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
-                    )
-
-                    ExposedDropdownMenu(
+                // Client dropdown
+                item {
+                    ExposedDropdownMenuBox(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                        onExpandedChange = { expanded = !expanded }
                     ) {
-                        clientList.forEach { client ->
-                            DropdownMenuItem(
-                                text = { Text(client.name) },
-                                onClick = {
-                                    calendarViewModel.selectClient(client)
-                                    expanded = false
-                                }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Time pickers
-                Button(
-                    onClick = { calendarViewModel.toggleStartPicker(true) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Start Time: ${calendarUIState.startTime}")
-                }
-
-                Button(
-                    onClick = { calendarViewModel.toggleEndPicker(true) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                ) {
-                    Text("End Time: ${calendarUIState.endTime}")
-                }
-
-                // Exercises
-                Text("Select Exercises", style = MaterialTheme.typography.labelLarge)
-                Spacer(modifier = Modifier.height(4.dp))
-
-                LazyColumn(modifier = Modifier.heightIn(max = 150.dp)) {
-                    items(calendarUIState.availableExercises) { exercise ->
-                        val isSelected = calendarUIState.exerciseList.contains(exercise)
-                        Row(
+                        OutlinedTextField(
+                            value = calendarUIState.selectedClient?.name ?: "Select Client",
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Client") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
                             modifier = Modifier
+                                .menuAnchor()
                                 .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clickable {
-                                    if (isSelected) {
-                                        val index = calendarUIState.exerciseList.indexOf(exercise)
-                                        if (index != -1) calendarViewModel.removeExercise(index)
-                                    } else {
-                                        calendarViewModel.addExercise(exercise)
-                                    }
-                                }
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
                         ) {
-                            Checkbox(
-                                checked = isSelected,
-                                onCheckedChange = {
-                                    if (isSelected) {
-                                        val index = calendarUIState.exerciseList.indexOf(exercise)
-                                        if (index != -1) calendarViewModel.removeExercise(index)
-                                    } else {
-                                        calendarViewModel.addExercise(exercise)
+                            clientList.forEach { client ->
+                                DropdownMenuItem(
+                                    text = { Text(client.name) },
+                                    onClick = {
+                                        calendarViewModel.selectClient(client)
+                                        expanded = false
                                     }
-                                }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(exercise, style = MaterialTheme.typography.bodyLarge)
+                                )
+                            }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Actions
-                Row {
-                    Button(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                        Text("Cancel")
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
+                // Time buttons
+                item {
                     Button(
-                        onClick = {
-                            val start = calendarViewModel.getHour(calendarUIState.startTime) * 60 +
-                                    calendarViewModel.getMinutes(calendarUIState.startTime)
-                            val end = calendarViewModel.getHour(calendarUIState.endTime) * 60 +
-                                    calendarViewModel.getMinutes(calendarUIState.endTime)
+                        onClick = { calendarViewModel.toggleStartPicker(true) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Start Time: ${calendarUIState.startTime}")
+                    }
+                }
 
-                            when {
-                                calendarUIState.selectedClient == null -> {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar("Please select a client.")
-                                    }
-                                }
-                                ( calendarViewModel.beforeNow() ) -> {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar("Cannot set appointments in the past.")
-                                    }
-                                }
-                                start >= end -> {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar("Start time must be before end time.")
-                                    }
-                                }
-                                calendarUIState.exerciseList.isEmpty() -> {
-                                    coroutineScope.launch {
-                                        snackbarHostState.showSnackbar("Please select at least one exercise.")
-                                    }
-                                }
-                                else -> {
-                                    onConfirm()
+                item {
+                    Button(
+                        onClick = { calendarViewModel.toggleEndPicker(true) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("End Time: ${calendarUIState.endTime}")
+                    }
+                }
+
+                // Exercise selection label
+                item {
+                    Text("Select Exercises", style = MaterialTheme.typography.labelLarge)
+                }
+
+                // Exercises as multiple items
+                items(calendarUIState.availableExercises) { exercise ->
+                    val isSelected = calendarUIState.exerciseList.contains(exercise)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (isSelected) {
+                                    val index = calendarUIState.exerciseList.indexOf(exercise)
+                                    if (index != -1) calendarViewModel.removeExercise(index)
+                                } else {
+                                    calendarViewModel.addExercise(exercise)
                                 }
                             }
-                        },
-                        modifier = Modifier.weight(1f)
+                            .padding(vertical = 4.dp)
                     ) {
-                        Text("Save")
+                        Checkbox(
+                            checked = isSelected,
+                            onCheckedChange = {
+                                if (isSelected) {
+                                    val index = calendarUIState.exerciseList.indexOf(exercise)
+                                    if (index != -1) calendarViewModel.removeExercise(index)
+                                } else {
+                                    calendarViewModel.addExercise(exercise)
+                                }
+                            }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(exercise, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+
+                // Action buttons
+                item {
+                    Row {
+                        Button(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                            Text("Cancel")
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                val start = calendarViewModel.getHour(calendarUIState.startTime) * 60 +
+                                        calendarViewModel.getMinutes(calendarUIState.startTime)
+                                val end = calendarViewModel.getHour(calendarUIState.endTime) * 60 +
+                                        calendarViewModel.getMinutes(calendarUIState.endTime)
+
+                                when {
+                                    calendarUIState.selectedClient == null -> {
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar("Please select a client.")
+                                        }
+                                    }
+
+                                    calendarViewModel.beforeNow() -> {
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar("Cannot set appointments in the past.")
+                                        }
+                                    }
+
+                                    start >= end -> {
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar("Start time must be before end time.")
+                                        }
+                                    }
+
+                                    calendarUIState.exerciseList.isEmpty() -> {
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar("Please select at least one exercise.")
+                                        }
+                                    }
+
+                                    else -> {
+                                        onConfirm()
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Save")
+                        }
                     }
                 }
             }
         }
     }
+
 }

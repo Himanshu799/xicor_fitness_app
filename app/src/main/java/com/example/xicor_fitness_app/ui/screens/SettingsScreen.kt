@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,64 +58,85 @@ fun SettingsScreen() {
             )
         }
     ) { innerPadding ->
-        Column(
+
+        LazyColumn(
             modifier = Modifier
                 .padding(innerPadding)
                 .padding(16.dp)
                 .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            SettingToggle(
-                title = "Dark Mode",
-                checked = darkMode,
-                onCheckedChange = {
-                    scope.launch { settingsDataStore.setDarkMode(it) }
-                }
-            )
-
-            SettingToggle(
-                title = "Enable Notifications",
-                checked = notifications,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        settingsDataStore.setNotifications(enabled)
+            item {
+                SettingToggle(
+                    title = "Dark Mode",
+                    checked = darkMode,
+                    onCheckedChange = {
+                        scope.launch { settingsDataStore.setDarkMode(it) }
                     }
-                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                )
+            }
+
+            item {
+                SettingToggle(
+                    title = "Enable Notifications",
+                    checked = notifications,
+                    onCheckedChange = { enabled ->
+                        scope.launch {
+                            settingsDataStore.setNotifications(enabled)
+                        }
+                        if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
                     }
-                }
-            )
+                )
+            }
 
-            SettingToggle(
-                title = "Enable Vibration",
-                checked = vibrationEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch {
-                        settingsDataStore.setVibrationEnabled(enabled)
+            item {
+                SettingToggle(
+                    title = "Enable Vibration",
+                    checked = vibrationEnabled,
+                    onCheckedChange = { enabled ->
+                        scope.launch {
+                            settingsDataStore.setVibrationEnabled(enabled)
+                        }
+                        if (enabled) {
+                            vibrationPermissionLauncher.launch(Manifest.permission.VIBRATE)
+                        }
                     }
-                    if (enabled) {
-                        vibrationPermissionLauncher.launch(Manifest.permission.VIBRATE)
+                )
+            }
+
+            item {
+                SettingToggle(
+                    title = "Use Metric Units",
+                    checked = metricUnits,
+                    onCheckedChange = {
+                        scope.launch { settingsDataStore.setMetricUnits(it) }
                     }
-                }
-            )
+                )
+            }
 
-            SettingToggle(
-                title = "Use Metric Units",
-                checked = metricUnits,
-                onCheckedChange = {
-                    scope.launch { settingsDataStore.setMetricUnits(it) }
-                }
-            )
+            item { Divider() }
 
-            Divider()
+            item {
+                Text("About", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
 
-            Text("About", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text("Client Fitness Tracker v1.0\nDeveloped for Sarah Thompson’s personal training business.")
+            item {
+                Text("Client Fitness Tracker v1.0\nDeveloped for Sarah Thompson’s personal training business.")
+            }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
-            Text("Support", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text("For help, contact: support@fittrackapp.com")
+            item {
+                Text("Support", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
+
+            item {
+                Text("For help, contact: support@fittrackapp.com")
+            }
         }
     }
 }

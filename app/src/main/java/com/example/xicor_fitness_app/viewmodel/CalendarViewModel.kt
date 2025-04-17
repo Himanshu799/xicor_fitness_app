@@ -57,28 +57,37 @@ class CalendarViewModel(clientRepository: ClientRepository) : ViewModel() {
     fun fetchExercises() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val bodyParts = listOf("chest", "back", "shoulders", "upper arms", "lower legs") //
+
                 val client = OkHttpClient()
-                val request = Request.Builder()
-                    .url("https://exercisedb.p.rapidapi.com/exercises?limit=5")
-                    .get()
-                    .addHeader("x-rapidapi-key", "7086f3dd30msh219160b6495f253p1ae983jsnd6ae27767502")
-                    .addHeader("x-rapidapi-host", "exercisedb.p.rapidapi.com")
-                    .build()
+                val exerciseNames = mutableSetOf<String>()
 
-                client.newCall(request).execute().use { response ->
-                    val responseBodyStr = response.peekBody(Long.MAX_VALUE).string()
-                    val jsonArray = JSONArray(responseBodyStr)
-                    val exerciseNames = List(jsonArray.length()) {
-                        jsonArray.getJSONObject(it).getString("name")
+                for (part in bodyParts) {
+                    val request = Request.Builder()
+                        .url("https://exercisedb.p.rapidapi.com/exercises/bodyPart/$part?limit=5")
+                        .get()
+                        .addHeader("x-rapidapi-key", "7086f3dd30msh219160b6495f253p1ae983jsnd6ae27767502")
+                        .addHeader("x-rapidapi-host", "exercisedb.p.rapidapi.com")
+                        .build()
+
+                    val response = client.newCall(request).execute()
+                    val responseBody = response.body?.string() ?: continue
+
+                    val jsonArray = JSONArray(responseBody)
+                    for (i in 0 until jsonArray.length()) {
+                        val name = jsonArray.getJSONObject(i).getString("name")
+                        exerciseNames.add(name)
                     }
-
-                    _uiState.update { it.copy(availableExercises = exerciseNames) }
                 }
+
+                _uiState.update { it.copy(availableExercises = exerciseNames.shuffled().take(7)) }
+
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
     }
+
 
     private fun fetchClientsAndUpdateUI() {
         viewModelScope.launch(Dispatchers.IO) {
