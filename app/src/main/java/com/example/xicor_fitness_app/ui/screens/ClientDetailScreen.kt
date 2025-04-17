@@ -2,9 +2,7 @@ package com.example.xicor_fitness_app.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,12 +11,11 @@ import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.Icons
-
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import com.example.xicor_fitness_app.data.db.converters.cmToFeetInches
+import com.example.xicor_fitness_app.data.db.converters.kgToLbs
+import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun ClientDetailScreen(
@@ -29,6 +26,10 @@ fun ClientDetailScreen(
 ) {
     val clientLiveData = clientViewModel.getClientById(clientId)
     val client by clientLiveData.observeAsState()
+
+    val context = LocalContext.current
+    val settingsDataStore = remember { SettingsDataStore(context) }
+    val useMetric by settingsDataStore.metricUnits.collectAsState(initial = true)
 
     client?.let {
         LazyColumn(
@@ -46,8 +47,7 @@ fun ClientDetailScreen(
                 ) {
                     IconButton(
                         onClick = onBack,
-                        modifier = Modifier
-                            .size(40.dp)
+                        modifier = Modifier.size(40.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
@@ -65,7 +65,6 @@ fun ClientDetailScreen(
                 }
             }
 
-
             item {
                 Card(
                     modifier = Modifier
@@ -82,14 +81,23 @@ fun ClientDetailScreen(
                         InfoRow(Icons.Default.AccessTime, "Joined", it.dateJoined)
                         InfoRow(Icons.Default.LocationOn, "Address", it.address)
                         InfoRow(Icons.Default.Email, "Email", it.email)
-                        InfoRow(Icons.Default.Height, "Height", "${it.height} cm")
-                        InfoRow(Icons.Default.FitnessCenter, "Weight", "${it.weight} kg")
+
+                        // Dynamic Height and Weight
+                        if (useMetric) {
+                            InfoRow(Icons.Default.Height, "Height", "${it.height} cm")
+                            InfoRow(Icons.Default.FitnessCenter, "Weight", "${it.weight} kg")
+                        } else {
+                            val (feet, inches) = cmToFeetInches(it.height)
+                            val weightLbs = kgToLbs(it.weight)
+                            InfoRow(Icons.Default.Height, "Height", "${feet} ft ${inches} in")
+                            InfoRow(Icons.Default.FitnessCenter, "Weight", "${weightLbs} lbs")
+                        }
+
                         InfoRow(Icons.Default.Phone, "Phone", it.phone)
                         InfoRow(Icons.Default.Flag, "Goal", it.goal)
                     }
                 }
             }
-
 
             item {
                 Spacer(modifier = Modifier.height(16.dp))
