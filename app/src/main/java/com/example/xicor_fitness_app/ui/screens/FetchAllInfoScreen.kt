@@ -9,25 +9,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import com.example.xicor_fitness_app.viewmodel.WorkoutViewModel
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
-import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
-
 import androidx.navigation.NavController
-
-
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
-
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import com.example.xicor_fitness_app.data.db.converters.cmToFeetInches
+import com.example.xicor_fitness_app.data.db.converters.kgToLbs
+import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
 
 @Composable
 fun FetchAllInfoScreen(
@@ -40,6 +35,10 @@ fun FetchAllInfoScreen(
     val workoutSessions by workoutViewModel.getSessionsForClient(clientId).collectAsState(initial = emptyList())
     val client = clientList.find { it.id == clientId }
 
+    val context = LocalContext.current
+    val settingsDataStore = remember { SettingsDataStore(context) }
+    val useMetric by settingsDataStore.metricUnits.collectAsState(initial = true)
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -51,8 +50,7 @@ fun FetchAllInfoScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                IconButton(onClick = { navController.popBackStack() }
-                ) {
+                IconButton(onClick = { navController.popBackStack() }) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Back",
@@ -92,8 +90,18 @@ fun FetchAllInfoScreen(
                         InfoRow(Icons.Default.Email, "Email", client.email)
                         InfoRow(Icons.Default.Phone, "Phone", client.phone)
                         InfoRow(Icons.Default.Flag, "Goal", client.goal)
-                        InfoRow(Icons.Default.FitnessCenter, "Weight", "${client.weight} kg")
-                        InfoRow(Icons.Default.Height, "Height", "${client.height} cm")
+
+                        // Height and Weight Display
+                        if (useMetric) {
+                            InfoRow(Icons.Default.FitnessCenter, "Weight", "${client.weight} kg")
+                            InfoRow(Icons.Default.Height, "Height", "${client.height} cm")
+                        } else {
+                            val weightLbs = kgToLbs(client.weight)
+                            val (feet, inches) = cmToFeetInches(client.height)
+                            InfoRow(Icons.Default.FitnessCenter, "Weight", "${weightLbs} lbs")
+                            InfoRow(Icons.Default.Height, "Height", "${feet} ft ${inches} in")
+                        }
+
                         InfoRow(Icons.Default.LocationOn, "Address", client.address)
                         InfoRow(Icons.Default.AccessTime, "Joined", client.dateJoined)
                     }
@@ -173,7 +181,6 @@ fun FetchAllInfoScreen(
                 }
             }
         }
-
     }
 }
 
