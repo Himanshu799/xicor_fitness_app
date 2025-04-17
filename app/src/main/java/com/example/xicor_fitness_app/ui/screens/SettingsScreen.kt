@@ -2,9 +2,13 @@ package com.example.xicor_fitness_app.ui.screens
 
 import android.Manifest
 import android.os.Build
+import android.provider.Settings
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,14 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import com.example.xicor_fitness_app.utils.scheduleAppointmentNotifications
+import kotlinx.coroutines.launch
 import androidx.work.WorkManager
-import android.util.Log
-
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,10 +30,10 @@ fun SettingsScreen() {
 
     val darkMode by settingsDataStore.darkMode.collectAsState(initial = false)
     val notifications by settingsDataStore.notifications.collectAsState(initial = true)
-    val vibrationEnabled by settingsDataStore.vibrationEnabled.collectAsState(initial = true)
     val metricUnits by settingsDataStore.metricUnits.collectAsState(initial = true)
 
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -45,16 +44,8 @@ fun SettingsScreen() {
         }
     )
 
-    val vibrationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-        onResult = { isGranted ->
-            scope.launch {
-                settingsDataStore.setVibrationEnabled(isGranted)
-            }
-        }
-    )
-
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -86,32 +77,34 @@ fun SettingsScreen() {
                     title = "Enable Notifications",
                     checked = notifications,
                     onCheckedChange = { enabled ->
-                        scope.launch {
-                            settingsDataStore.setNotifications(enabled)
-                        }
-                        if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                        // Start or cancel the notification worker
                         if (enabled) {
-                            scheduleAppointmentNotifications(context) // ← Add this
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                scope.launch {
+                                    settingsDataStore.setNotifications(true)
+                                    scheduleAppointmentNotifications(context)
+                                }
+                            }
                         } else {
-                            WorkManager.getInstance(context).cancelUniqueWork("appointment_notification_worker") // ← Add this
-                        }
-                    }
-                )
-            }
+                            scope.launch {
+                                settingsDataStore.setNotifications(false)
+                                WorkManager.getInstance(context)
+                                    .cancelUniqueWork("appointment_notification_worker")
 
-            item {
-                SettingToggle(
-                    title = "Enable Vibration",
-                    checked = vibrationEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch {
-                            settingsDataStore.setVibrationEnabled(enabled)
-                        }
-                        if (enabled) {
-                            vibrationPermissionLauncher.launch(Manifest.permission.VIBRATE)
+                                snackbarHostState.showSnackbar(
+                                    message = "Please disable notification permission from system settings.",
+                                    withDismissAction = true
+                                )
+                            }
+
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    }
+                                )
+                            }
                         }
                     }
                 )

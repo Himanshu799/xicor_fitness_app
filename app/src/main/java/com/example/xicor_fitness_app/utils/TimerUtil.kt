@@ -20,7 +20,6 @@ private fun showNotification(context: Context, exerciseName: String, durationInS
     val notificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    // Only create the channel once (API 26+)
     val channel = NotificationChannel(
         channelId,
         "Exercise Timer",
@@ -39,12 +38,6 @@ private fun showNotification(context: Context, exerciseName: String, durationInS
         .build()
 
     notificationManager.notify(Random.nextInt(), notification)
-}
-
-@RequiresPermission(Manifest.permission.VIBRATE)
-fun vibrate(context: Context) {
-    val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-    vibrator.vibrate(VibrationEffect.createOneShot(500, VibrationEffect.DEFAULT_AMPLITUDE))
 }
 
 fun formatTime(seconds: Int): String {

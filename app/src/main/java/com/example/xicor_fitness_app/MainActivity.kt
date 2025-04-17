@@ -23,6 +23,7 @@ import com.example.xicor_fitness_app.viewmodel.ClientViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.lifecycleScope
 import com.example.xicor_fitness_app.data.db.AppDatabase
 import com.example.xicor_fitness_app.data.db.prefrences.SettingsDataStore
 import com.example.xicor_fitness_app.navigation.BottomNavBar
@@ -37,6 +38,7 @@ import com.example.xicor_fitness_app.viewmodel.CalendarViewModelFactory
 
 
 import com.example.xicor_fitness_app.navigation.NavigationGraph
+import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
@@ -47,6 +49,14 @@ class MainActivity : ComponentActivity() {
             ClientFitnessApp(application)
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            SettingsDataStore(applicationContext).syncPermissionsWithSystem()
+        }
+    }
+
 }
 
 @Composable
