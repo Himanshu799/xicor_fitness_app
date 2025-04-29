@@ -148,6 +148,7 @@ fun ExerciseWorkoutScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    //first item
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -189,6 +190,7 @@ fun ExerciseWorkoutScreen(
                         }
                     }
 
+                    //second item
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -315,6 +317,149 @@ fun ExerciseWorkoutScreen(
                             }
                         }
                     }
+                    //Third item
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            elevation = CardDefaults.cardElevation(6.dp)
+                        ) {
+                            var showTimerSetup by remember { mutableStateOf(false) }
+                            var minutesInput by remember { mutableStateOf("") }
+                            var secondsInput by remember { mutableStateOf("") }
+                            var countdownTime by remember { mutableStateOf(0) }
+                            var timerRunning by remember { mutableStateOf(false) }
+                            var isCompleted by remember { mutableStateOf(false) }
+                            var job by remember { mutableStateOf<Job?>(null) }
+                            val scope = rememberCoroutineScope()
+
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    "Custom Timer",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Button(
+                                    onClick = { showTimerSetup = !showTimerSetup },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                ) {
+                                    Text("Go for Timer")
+                                }
+
+                                if (showTimerSetup) {
+                                    Spacer(modifier = Modifier.height(20.dp))
+
+                                    if (!timerRunning && !isCompleted) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            OutlinedTextField(
+                                                value = minutesInput,
+                                                onValueChange = { minutesInput = it.filter { char -> char.isDigit() } },
+                                                label = { Text("Minutes") },
+                                                singleLine = true,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            OutlinedTextField(
+                                                value = secondsInput,
+                                                onValueChange = { secondsInput = it.filter { char -> char.isDigit() } },
+                                                label = { Text("Seconds") },
+                                                singleLine = true,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+
+                                        Spacer(modifier = Modifier.height(16.dp))
+
+                                        Button(
+                                            onClick = {
+                                                val minutes = minutesInput.toIntOrNull() ?: 0
+                                                val seconds = secondsInput.toIntOrNull() ?: 0
+                                                countdownTime = minutes * 60 + seconds
+                                                if (countdownTime > 0) {
+                                                    timerRunning = true
+                                                    job = scope.launch {
+                                                        while (countdownTime > 0) {
+                                                            delay(1000)
+                                                            countdownTime--
+                                                        }
+                                                        // TIMER COMPLETED
+                                                        timerRunning = false
+                                                        isCompleted = true
+
+                                                        // Same as your item 2: notify and save session
+                                                        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                                                        val currentDate = dateFormat.format(Date())
+
+                                                        val session = WorkoutSession(
+                                                            clientId = clientId, // assuming you have it in scope
+                                                            exerciseName = "Custom Timer", // or give custom name if you want
+                                                            durationInSeconds = (minutes * 60 + seconds),
+                                                            date = currentDate,
+                                                            exerciseDoneTrue = true
+                                                        )
+
+                                                        Log.d("WorkoutLogger", "Stored session (Custom Timer): $session")
+                                                        workoutViewModel.addSession(session)
+
+                                                        notifyWorkoutFinished(
+                                                            context,
+                                                            "Custom Timer",
+                                                            (minutes * 60 + seconds)
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = Color(0xFF00C853),
+                                                contentColor = Color.White
+                                            )
+                                        ) {
+                                            Text("Start")
+                                        }
+                                    }
+
+                                    if (timerRunning) {
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                        Text(
+                                            text = String.format("%02d:%02d", countdownTime / 60, countdownTime % 60),
+                                            style = MaterialTheme.typography.displaySmall,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1
+                                        )
+                                    }
+
+                                    if (isCompleted) {
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                        Button(
+                                            onClick = { /* no-op */ },
+                                            enabled = false,
+                                            colors = ButtonDefaults.buttonColors(
+                                                disabledContainerColor = Color(0xFF00C853),
+                                                disabledContentColor = Color.White
+                                            )
+                                        ) {
+                                            Text("Done Exercise")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+
+                    //end third item
                 }
 
             }
